@@ -212,11 +212,54 @@ const md=d=>`${+d.slice(5,7)}/${+d.slice(8)}`;
 
 const QD=[['memo','📝 메모'],['todo','✅ 할 일'],['pack','🧳 준비물'],['sched','📅 일정'],['exp','💵 지출'],['info','🌴 여행 정보']];
 const QPH={memo:'짧게 남기기 (예: 공항에서 유심 받기)',todo:'할 일 (예: 공항 주차 예약)',pack:'준비물 (예: 아쿠아슈즈)',sched:'일정 (예: 기념품 사기)',exp:'무엇에 썼나요? (예: 점심)',info:'적어 둘 정보 (예: 예약 번호 AB123)'};
+
+function smartTime(t){let r;
+ if(r=t.match(/\b([01]?\d|2[0-3]):([0-5]\d)\s*(am|pm)?/i)){let h=+r[1];if(r[3]&&/pm/i.test(r[3])&&h<12)h+=12;if(r[3]&&/am/i.test(r[3])&&h===12)h=0;return {v:String(h).padStart(2,'0')+':'+r[2],m:r[0]}}
+ if(r=t.match(/(오전|오후|아침|저녁|밤|낮)?\s*(\d{1,2})\s*시\s*(반|(\d{1,2})\s*분)?/)){let h=+r[2];const mi=r[3]==='반'?30:+(r[4]||0);if(/오후|저녁|밤/.test(r[1]||'')&&h<12)h+=12;if(!r[1]&&h>=1&&h<=6)h+=12;if(h>23)return null;return {v:String(h).padStart(2,'0')+':'+String(mi).padStart(2,'0'),m:r[0]}}
+ if(r=t.match(/\b(\d{1,2})\s*(am|pm)\b/i)){let h=+r[1];if(/pm/i.test(r[2])&&h<12)h+=12;if(/am/i.test(r[2])&&h===12)h=0;return {v:String(h).padStart(2,'0')+':00',m:r[0]}}
+ return null}
+function smartMoney(t){const lines=t.split('\n');const tl=lines.filter(l=>/total|합계|결제\s*금액|승인\s*금액|amount\s*due|grand|받을\s*금액|총\s*액|총액/i.test(l)&&!/sub\s*-?total/i.test(l));
+ const pick=src=>{let r;const out=[];const R=[[/(?:US\$|\$|USD\s?)\s?(\d{1,3}(?:,\d{3})*(?:\.\d{1,2})?|\d+(?:\.\d{1,2})?)/gi,'USD'],[/(\d+(?:\.\d{1,2})?)\s?(?:달러|불|dollars?)/gi,'USD'],[/(\d{1,3}(?:,\d{3})+|\d+)\s?원/g,'KRW'],[/(\d+(?:\.\d)?)\s?만\s?원?/g,'MAN']];
+  for(const [re,c] of R){re.lastIndex=0;while(r=re.exec(src)){let v=parseFloat(r[1].replace(/,/g,''));let cur=c;if(c==='MAN'){v=v*10000;cur='KRW'}if(v>0)out.push({v,cur,m:r[0]})}}return out};
+ let c=[];for(const l of tl)c=c.concat(pick(l));if(c.length)return c[c.length-1];
+ c=pick(t);if(!c.length){const r=t.match(/(?:^|\s)(\d+(?:\.\d{1,2})?)\s*$/);if(r&&t.length<40&&+r[1]<5000)return {v:+r[1],cur:'USD',m:r[1]}}
+ if(!c.length)return null;return c.sort((a,b)=>(b.cur===a.cur?b.v-a.v:0))[0]}
+function smartCat(t){return /기저귀|분유|이유식|아기|아이|장난감|diaper|baby|kids?\b/i.test(t)?'아이':/택시|버스|렌터카|렌트|주유|gas|parking|주차|uber|트롤리|trolley|shuttle|셔틀/i.test(t)?'교통':/투어|tour|입장|티켓|ticket|admission|aquarium|수족관|크루즈|cruise|체험/i.test(t)?'투어':/식|점심|저녁|아침|커피|카페|coffee|cafe|음식|restaurant|grill|burger|버거|pizza|피자|맥주|beer|bbq|디저트|아이스크림|빵|bakery|kitchen|steak|mcdonald|starbucks|jamba|bar\b/i.test(t)?'식비':/쇼핑|기념품|마트|mart|kmart|ross|dfs|outlet|shop|store|abc|가방|옷|약국|pharmacy|cvs/i.test(t)?'쇼핑':'기타'}
+function tripDay(t){let r;const ds=smartDates(t);for(const x of ds){const [m,d]=x.split('/').map(Number);if(m===2&&d>=10&&d<=15)return {d:'2027-02-'+String(d).padStart(2,'0'),raw:x}}
+ if(r=t.match(/(\d)\s*일\s*차|day\s*(\d)|(첫|둘|셋|넷|다섯|여섯)\s*(?:째)?\s*날/i)){const n=r[1]||r[2]||({첫:1,둘:2,셋:3,넷:4,다섯:5,여섯:6})[r[3]];if(n>=1&&n<=6)return {d:DAYS[n-1].d,raw:r[0]}}
+ return null}
+const stripDate=t=>t.replace(/(20\d{2}\s*[.\-/년]\s*)?\d{1,2}\s*[.\-/월]\s*\d{1,2}\s*일?/g,'').replace(/\d\s*일\s*차|day\s*\d|(첫|둘|셋|넷|다섯|여섯)\s*(째)?\s*날/gi,'');
+function classify(t){const urls=/maps\.app\.goo\.gl|google\.[a-z.]+\/maps|goo\.gl\/maps/.test(t);const long=t.length>70||t.split('\n').length>2;
+ const air=/(진에어|jin\s?air|대한항공|제주항공|티웨이|에어부산|아시아나|항공권|탑승권|e-?ticket|boarding|itinerary|\b(LJ|KE|7C|TW|BX|OZ|UA)\s?\d{2,4}\b)/i.test(t);
+ const hotel=/(체크인|체크아웃|check[\s-]?in|check[\s-]?out)/i.test(t)&&/(resort|hotel|호텔|리조트|숙소|객실|room|night|박)/i.test(t);
+ const money=smartMoney(t);const receipt=/(total|subtotal|합계|결제|승인|receipt|영수증|tax|cash|visa|master|change\s*due|거스름)/i.test(t);
+ if(air&&long)return 'flight';if(hotel)return 'hotel';if(urls)return 'tour';
+ if(money&&(receipt||!long))return 'exp';
+ if(/(투어|tour|크루즈|cruise|입장권|액티비티|activity|예약\s*(확정|완료)|booking\s*confirm)/i.test(t)&&long)return 'tour';
+ if(/(챙기|챙겨|가져가|싸기|싸가|넣어\s*가)/.test(t))return 'pack';
+ const td=tripDay(t),tm=smartTime(t);if(td&&!long)return 'sched';if(tm&&!long&&mode()!=='prep')return 'sched';
+ if(/(하기|사기|예약|신청|확인|발급|알아보기|등록|결제|환전|주문|구매|갱신|만들기|정하기|보내기|받기|찍기|기|해야|할\s*것|하자)\s*[!.]?\s*$/.test(t.trim())||(smartDates(t).length&&!long))return 'todo';
+ return 'memo'}
+function qSmart(){const ta=$('#qIn');const t=(ta&&ta.value||'').trim();const say=x=>{const m=$('#qMsg');if(m){m.textContent=x;m.style.display='block'}};
+ if(!t){say('먼저 적거나 붙여넣어 주세요');ta&&ta.focus();return}
+ const k=classify(t);
+ if(k==='flight'||k==='hotel'||k==='tour'){S.infoTab=k;S.iedit=null;location.hash='info';setTimeout(()=>{const si=$('#smartIn');if(si){si.value=t;smartFill(k)}if(ta)ta.value=''},80);toast(({flight:'✈️ 항공',hotel:'🏨 숙소',tour:'🌴 투어 · 맛집'})[k]+' 정보로 보냈어요. 확인 후 저장해 주세요');return}
+ const pre={};let title=t;
+ if(k==='exp'){const m=smartMoney(t);pre.qCur=m.cur;pre.qAmt=m.cur==='KRW'?Math.round(m.v):m.v;pre.qCat=smartCat(t);const td=tripDay(t);if(td)pre.qDate=td.d;
+  const lines=t.split('\n').map(x=>x.trim()).filter(Boolean);title=lines.length>2?lines[0]:stripDate(t.replace(m.m,'')).replace(/\s{2,}/g,' ').trim();}
+ if(k==='sched'){const td=tripDay(t),tm=smartTime(t);if(td)pre.qDay=td.d;if(tm)pre.qT=tm.v;title=stripDate(tm?t.replace(tm.m,''):t).replace(/^[\s,·\-:]+|[\s,·\-:]+$/g,'').replace(/\s{2,}/g,' ').trim()||t}
+ if(k==='todo'){const ds=smartDates(t);if(ds[0]){const [m,d]=ds[0].split('/').map(Number);pre.qDue=(m>=10?'2026':'2027')+'-'+String(m).padStart(2,'0')+'-'+String(d).padStart(2,'0');title=stripDate(t).replace(/^[\s,·\-:까지]+|[\s,·\-:]+$/g,'').replace(/^까지\s*/,'').trim()||t}
+  pre.qGrp=/여권|esta|이스타|보험|서류|면허|증명|비자/i.test(t)?'doc':/환전|카드|유심|usim|esim|이심|로밍|달러|현금/i.test(t)?'money':/예약|렌터카|렌트|투어|호텔|숙소|식당|항공/i.test(t)?'book':'go'}
+ if(k==='pack'){title=t.replace(/\s*(챙기기|챙겨\s*가기|챙겨|가져가기|가져가|싸기|싸가기|넣어\s*가기)\s*[!.]?\s*$/,'').trim()||t;pre.qGrp=/아이|아기|기저귀|분유|이유식|젖병|유모차|카시트|장난감|아기띠/.test(t)?'packK':/남편|아내|내\s|내꺼|면도|화장품|렌즈/.test(t)?'packA':'packC'}
+ S.qDest=k;render();const q=$('#qIn');if(q)q.value=title;
+ for(const [id,v] of Object.entries(pre)){const el=$('#'+id);if(el)el.value=v}
+ const NAME={memo:'📝 메모로',todo:'✅ 할 일로',pack:'🧳 준비물로',sched:'📅 일정으로',exp:'💵 지출로'};
+ const m=$('#qMsg');if(m){m.textContent=`✨ ${NAME[k]} 알아봤어요. 맞으면 아래 버튼을 누르고, 아니면 위에서 다른 곳을 골라 주세요`;m.style.display='block'}}
 function qExtra(){const d=S.qDest||'memo';const sel=(id,opts,v)=>`<select id="${id}" style="margin-top:8px">${opts.map(([k,n])=>`<option value="${k}" ${k===v?'selected':''}>${n}</option>`).join('')}</select>`;
- if(d==='todo')return sel('qGrp',TODO_G,'book');
+ if(d==='todo')return `<div class="row" style="gap:8px;margin-top:8px">${sel('qGrp',TODO_G,'book').replace('margin-top:8px','flex:1')}<input type="date" id="qDue" style="flex:1" aria-label="언제까지"></div>`;
  if(d==='pack')return sel('qGrp',PACK_G,'packA');
  if(d==='sched')return `<div class="row" style="gap:8px;margin-top:8px">${sel('qDay',DAYS.map(x=>[x.d,`${md(x.d)}(${x.w})`]),S.day||DAYS[0].d).replace('margin-top:8px','flex:1')}<input type="time" id="qT" style="flex:none;width:140px" aria-label="시간"></div>`;
- if(d==='exp')return `<div class="row" style="gap:8px;margin-top:8px"><select id="qCur" style="width:76px"><option value="USD">$</option><option value="KRW">₩</option></select><input type="number" id="qAmt" inputmode="decimal" step="any" min="0" placeholder="금액" style="flex:1">${sel('qCat',CATS.map(c=>[c[0],c[1]+' '+c[0]]),'식비').replace('margin-top:8px','flex:1')}</div>`;
+ if(d==='exp')return `<div class="row" style="gap:8px;margin-top:8px"><select id="qCur" style="width:76px"><option value="USD">$</option><option value="KRW">₩</option></select><input type="number" id="qAmt" inputmode="decimal" step="any" min="0" placeholder="금액" style="flex:1">${sel('qCat',CATS.map(c=>[c[0],c[1]+' '+c[0]]),'식비').replace('margin-top:8px','flex:1')}</div><input type="date" id="qDate" value="${guamNow().date}" style="margin-top:8px" aria-label="날짜">`;
  if(d==='info')return sel('qInfo',Object.entries(INFO).map(([k,v])=>[k,v.ic+' '+v.name]),'flight');
  return '';}
 function home(){
@@ -244,9 +287,12 @@ function home(){
  const ms=[...S.memos].sort((a,b)=>(b.pinned?1:0)-(a.pinned?1:0)||(b.at||0)-(a.at||0)).slice(0,3);
  return `<div class="hero" style="position:relative">${HERO}<button class="gear" data-act="settings" aria-label="화면 모드와 환율">⚙️</button></div><div class="top" style="padding-top:12px">${head}${S.status?`<p class="status">${esc(S.status)}</p>`:''}</div>
  <div class="tiles four">${order.map(k=>{const t=T[k];return `<button class="${t[0]} ${t[1]}" data-go="${k==='sched'?'schedule':k}"><span class="ic" aria-hidden="true">${t[2]}</span><div><b>${t[3]}</b><span>${esc(t[4])}</span></div></button>`}).join('')}</div>
- <div class="pane" style="padding-top:0"><div class="card"><div class="row" style="align-items:center"><h3 style="margin:0">⚡ 빠른 입력</h3><button class="btn ghost" data-go="memo">메모 ${S.memos.length}개 ›</button></div>
- <input type="text" id="qIn" maxlength="120" placeholder="${QPH[S.qDest||'memo']}" style="margin-top:10px">
- <div class="cats" style="margin:8px 0 0">${QD.map(([k,n])=>`<button class="cat ${ (S.qDest||'memo')===k?'on':''}" data-qd="${k}">${n}</button>`).join('')}</div>
+ <div class="pane" style="padding-top:0"><div class="card"><div class="row" style="align-items:center"><h3 style="margin:0">✨ 똑똑한 입력</h3><button class="btn ghost" data-go="memo">메모 ${S.memos.length}개 ›</button></div>
+ <textarea id="qIn" rows="2" placeholder="아무거나 적거나 붙여넣기 (예: 2/12 9시 사랑의 절벽 · 점심 $25 · 기저귀 챙기기 · 여권 사진 찍기)" style="margin-top:10px"></textarea>
+ <div class="row" style="gap:8px;margin-top:8px"><label class="btn ghost" style="flex:none;cursor:pointer">📷 사진<input type="file" id="qPic" accept="image/*" style="display:none"></label><button class="btn" data-act="qSmart" style="flex:1;justify-content:center;background:var(--mango);color:#3a2600">✨ 알아서 나누기</button></div>
+ <p id="qMsg" class="note" style="margin:8px 0 0;display:none"></p>
+ <p class="muted" style="font-size:13px;margin:10px 0 0">어디에 넣을까요? (직접 골라도 돼요)</p>
+<div class="cats" style="margin:4px 0 0">${QD.map(([k,n])=>`<button class="cat ${ (S.qDest||'memo')===k?'on':''}" data-qd="${k}">${n}</button>`).join('')}</div>
  ${qExtra()}
  <p id="qErr" style="color:#c00018;font-size:14px;margin:6px 0 0;display:none"></p>
  <button class="btn red wide" data-act="qAdd" style="margin-top:10px">${QD.find(x=>x[0]===(S.qDest||'memo'))[1]}에 넣기</button>
@@ -293,7 +339,7 @@ const smartCard=k=>`<div class="card" style="border:2px dashed var(--mango)"><h3
  <p id="smartMsg" class="note" style="margin:8px 0 0">붙여넣거나 사진을 올리면 아래 칸을 채워 줘요. 저장 전에 한 번 확인해 주세요.</p></div>`;
 
 
-const APP_V='13';
+const APP_V='14';
 async function checkUpdate(){try{const r=await fetch('./index.html?t='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/const APP_V='(\d+)'/);if(m&&m[1]!==APP_V){const u=new URL(location.href);if(u.searchParams.get('v')===m[1])return;u.searchParams.set('v',m[1]);location.replace(u.toString())}}catch(e){}}
 checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 const MON={jan:1,feb:2,mar:3,apr:4,may:5,jun:6,jul:7,aug:8,sep:9,oct:10,nov:11,dec:12};
@@ -347,15 +393,18 @@ async function smartFill(k){const txt=($('#smartIn')||{}).value||'';const msg=$(
  if(o.kind)document.querySelectorAll('[data-ikind]').forEach(b=>b.classList.toggle('on',b.dataset.ikind===o.kind));
  const m2=$('#smartMsg');if(m2)m2.textContent=n?`✅ ${n}칸을 채웠어요. 확인하고 저장을 눌러 주세요`:'알아볼 수 있는 내용이 없었어요. 직접 입력해 주세요';
  const f=$('#iform');if(f)f.scrollIntoView({block:'center',behavior:'smooth'})}
-async function smartOcr(file){const msg=$('#smartMsg');const say=x=>{const m=$('#smartMsg');if(m)m.textContent=x};say('📷 사진 읽는 중… (처음엔 30초쯤 걸려요)');
- try{if(!window.Tesseract)await new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';sc.onload=res;sc.onerror=rej;document.head.appendChild(sc)});
-  const img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=URL.createObjectURL(file)});
-  const sc=Math.min(1,2200/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*sc);c.height=Math.round(img.height*sc);c.getContext('2d').drawImage(img,0,0,c.width,c.height);
-  const r=await Tesseract.recognize(c,'kor+eng',{logger:m=>{if(m.status==='recognizing text')say('📷 사진 읽는 중… '+Math.round(m.progress*100)+'%')}});
-  const text=(r.data.text||'').replace(/[ \t]+/g,' ').trim();const ta=$('#smartIn');if(ta)ta.value=text;
-  if(!text){say('사진에서 글자를 못 찾았어요');return}await smartFill(S.infoTab||'flight')}
+async function ocrImage(file,say){if(!window.Tesseract)await new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';sc.onload=res;sc.onerror=rej;document.head.appendChild(sc)});
+ const img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=URL.createObjectURL(file)});
+ const sc=Math.min(1,2200/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*sc);c.height=Math.round(img.height*sc);c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+ const r=await Tesseract.recognize(c,'kor+eng',{logger:m=>{if(m.status==='recognizing text')say('📷 사진 읽는 중… '+Math.round(m.progress*100)+'%')}});
+ return (r.data.text||'').replace(/[ \t]+/g,' ').replace(/\n{2,}/g,'\n').trim()}
+async function smartOcr(file){const say=x=>{const m=$('#smartMsg');if(m)m.textContent=x};say('📷 사진 읽는 중… (처음엔 30초쯤 걸려요)');
+ try{const text=await ocrImage(file,say);const ta=$('#smartIn');if(ta)ta.value=text;if(!text){say('사진에서 글자를 못 찾았어요');return}await smartFill(S.infoTab||'flight')}
  catch(e){say('사진을 읽지 못했어요. 인터넷 연결을 확인하거나, 사진 속 글자를 길게 눌러 복사해서 붙여넣어 주세요')}}
-document.addEventListener('change',e=>{if(e.target&&e.target.id==='smartPic'&&e.target.files&&e.target.files[0]){const f=e.target.files[0];e.target.value='';smartOcr(f)}});
+async function qOcr(file){const say=x=>{const m=$('#qMsg');if(m){m.textContent=x;m.style.display='block'}};say('📷 사진 읽는 중… (처음엔 30초쯤 걸려요)');
+ try{const text=await ocrImage(file,say);const ta=$('#qIn');if(ta)ta.value=text;if(!text){say('사진에서 글자를 못 찾았어요');return}qSmart()}
+ catch(e){say('사진을 읽지 못했어요. 사진 속 글자를 길게 눌러 복사해서 붙여넣어 주세요')}}
+document.addEventListener('change',e=>{const t=e.target;if(!t||!t.files||!t.files[0])return;const f=t.files[0];if(t.id==='smartPic'){t.value='';smartOcr(f)}else if(t.id==='qPic'){t.value='';qOcr(f)}});
 function info(k){if(k==='memo')return ihead('memo')+memoBody();const I=INFO[k];const F=IF[k];const D=(S.infoDocs||{})[k]||{};const txt=D.text;
  let body;
  if(F.type==='one'){body=`<div class="card"><div class="row" style="align-items:center;margin-bottom:8px"><h3 style="margin:0">${I.ic} ${esc(I.name)} 정보</h3>${S.iedit==='one'&&S.ikey===k?'':`<button class="btn ghost" data-act="iEdit" data-i="one" data-k="${k}">✏️ 입력</button>`}</div>${S.iedit==='one'&&S.ikey===k?fform(F.fields,D.fields,false):fview(F.fields,D.fields)}</div>`}
@@ -450,7 +499,7 @@ function memoBody(){
 function render(){
  const v=(location.hash||'#home').slice(1);const app=$('#app');let h;
  if(v==='sos')h=sos();else if(v==='schedule')h=schedule();else if(v==='info')h=info(S.infoTab||'flight');else if(INFO[v]||v==='food'||v==='kid'){if(v==='food')v='tour';if(v==='kid')v='flight';S.infoTab=v;h=info(v)}else if(v==='prep')h=prep();else if(v==='money')h=money();else if(v==='memo'){S.infoTab='memo';h=info('memo')}else h=home();
- const keep={};for(const id of ['amt','expMemo','expDate','memoIn','newPrep','infoNote','qIn','qAmt','qT','qCur','peTitle','peDue','peDet','smartIn']){const el=document.getElementById(id);if(el&&(el.value||id.startsWith('pe')))keep[id]=el.value}
+ const keep={};for(const id of ['amt','expMemo','expDate','memoIn','newPrep','infoNote','qIn','qAmt','qT','qCur','peTitle','peDue','peDet','smartIn','qDue']){const el=document.getElementById(id);if(el&&(el.value||id.startsWith('pe')))keep[id]=el.value}
  const sk={};if(S.sedit&&S.sedit===S._se)for(const id of ['sT','sTitle','sSub','sMap','sKid']){const el=document.getElementById(id);if(el)sk[id]=id==='sKid'?el.checked:el.value}S._se=S.sedit;
  const ik={};if(S.iedit&&S.iedit===S._ie&&(S.infoTab||'')===S._it)for(const el of document.querySelectorAll('#iform input'))ik[el.id]=el.value;S._ie=S.iedit;S._it=S.infoTab||'';
  const focus=document.activeElement&&document.activeElement.id;
@@ -508,13 +557,14 @@ document.addEventListener('click',async ev=>{
   let patch;if(F.type==='one')patch={fields:vals};else{const items=[...((D&&D.items)||[])];if(S.iedit==='new'){if(!vals.name){toast(F.unit+' 이름을 적어 주세요');return}items.push(vals)}else{const i=+S.iedit;if(act==='iDel')items.splice(i,1);else items[i]=vals}patch={items}}
   patch.by=S.me;patch.at=Date.now();
   if(await write(()=>D?S.db.doc('info/'+k).update(patch):S.db.doc('info/'+k).set({text:'',...patch}),act==='iDel'?'지웠어요':'저장했어요')){S.iedit=null;render()}return}
+ if(act==='qSmart'){qSmart();return}
  if(act==='qAdd'){const dst=S.qDest||'memo';const txt=$('#qIn').value.trim();const err=m=>{const e=$('#qErr');e.textContent=m;e.style.display='block'};
   if(!txt&&dst!=='exp'){err('내용을 먼저 적어 주세요');$('#qIn').focus();return}
   const now=Date.now();let fn,ok;
   if(dst==='memo'){fn=()=>S.db.collection('memos').add({text:txt,pinned:false,check:false,done:false,by:S.me,at:now});ok='메모에 넣었어요'}
-  else if(dst==='todo'||dst==='pack'){const g=$('#qGrp').value;fn=()=>S.db.collection('prep').add({title:txt,group:g,done:false,order:now,detail:'',by:S.me});ok=(dst==='todo'?'할 일':'준비물')+'에 넣었어요'}
+  else if(dst==='todo'||dst==='pack'){const g=$('#qGrp').value;const due=dst==='todo'&&$('#qDue')?$('#qDue').value:'';fn=()=>S.db.collection('prep').add({title:txt,group:g,done:false,order:now,detail:'',by:S.me,...(due?{due}:{})});ok=(dst==='todo'?'할 일':'준비물')+'에 넣었어요'}
   else if(dst==='sched'){const tm=$('#qT').value;if(!tm){err('시간을 골라 주세요');return}const dy=$('#qDay').value;fn=()=>S.db.collection('sched').add({day:dy,t:tm,title:txt,sub:'',map:'',kid:false,by:S.me,at:now});ok=`${md(dy)} 일정에 넣었어요`}
-  else if(dst==='exp'){const v=+$('#qAmt').value;if(!(v>0)){err('금액을 넣어 주세요');return}fn=()=>S.db.collection('expenses').add({...($('#qCur').value==='KRW'?{cur:'KRW',krw:Math.round(v),usd:0}:{cur:'USD',usd:Math.round(v*100)/100}),cat:$('#qCat').value,cash:false,memo:txt,date:guamNow().date,by:S.me,at:now});ok='지출에 넣었어요'}
+  else if(dst==='exp'){const v=+$('#qAmt').value;if(!(v>0)){err('금액을 넣어 주세요');return}fn=()=>S.db.collection('expenses').add({...($('#qCur').value==='KRW'?{cur:'KRW',krw:Math.round(v),usd:0}:{cur:'USD',usd:Math.round(v*100)/100}),cat:$('#qCat').value,cash:false,memo:txt,date:($('#qDate')&&$('#qDate').value)||guamNow().date,by:S.me,at:now});ok='지출에 넣었어요'}
   else if(dst==='info'){const k=$('#qInfo').value;const old=(S.infoNotes||{})[k]||'';const D=(S.infoDocs||{})[k];const nt=(old?old+'\n':'')+txt;fn=()=>D?S.db.doc('info/'+k).update({text:nt,by:S.me,at:now}):S.db.doc('info/'+k).set({text:nt,by:S.me,at:now});ok=INFO[k].name+' 정보에 넣었어요'}
   if(await write(fn,ok)){for(const id of ['qIn','qAmt','qT']){const el=$('#'+id);if(el)el.value=''}render()}return}
  if(act==='sNew'){S.sedit=S.sedit==='new'?null:'new';window.scrollTo(0,0);render();const f=$('#sform');if(f){f.scrollIntoView({block:'center'});$('#sT').focus()}return}
