@@ -172,11 +172,11 @@ const DAYS = [
   {t:'07:40',title:'김해 도착',sub:'한국 06:40'}]}
 ];
 
+const KID_MEMO='아이 챙기기\n- 낮잠 13:30~15:30\n- 응급 전화 911\n- 큰 병원: Guam Regional Medical City (데데도)\n- 해열제, 체온계는 손 닿는 곳에';
 const INFO = {
  flight:{name:'항공',ic:'✈️',cls:'t-red',memo:'진에어 (아직 예약 전)\n- 가는 편: 2/10(수) 한국 19:55 → 괌 00:55\n- 오는 편: 2/15(월) 새벽, 예약 후 시간 확인\n- 3인 왕복 약 140만 원 (12/2 조회)\n- 수하물 1인 23kg × 2개\n- 아이도 좌석 필요, 세 자리 나란히'},
  hotel:{name:'숙소',ic:'🏨',cls:'t-sky',memo:'숙소 후보 (아직 예약 전)\n- 두짓비치 리조트: 2/10~2/15 5박, 오션뷰 조식 포함 1박 약 44만 원\n- 무료 취소 요금으로 예약하기\n- 두짓 골드 회원가와 비교\n- 2/11 새벽 2시 도착, 침대 가드 요청\n- 2살 아이는 조식 무료\n- 전화 +1 671-649-9000'},
  tour:{name:'투어 · 맛집',ic:'🌴',cls:'t-hib',memo:'투어 후보 (아직 예약 전)\n- 밸리 오브 라떼: 탈로포포, 09:00 시작 약 4시간, 성인 $118, 점심 포함, 아이 요금 확인\n- 사랑의 절벽: 덜 붐비는 아침 9시쯤\n- 피쉬아이 해중전망대: 09~17시, 계단 많아 아기띠\n\n가 보고 싶은 맛집\n- 타시 그릴(두짓타니) 선셋 디너, OpenTable 예약\n- 프로아: 차모로 음식\n- 꼭 먹어 보기: 레드라이스, 켈라구엔, BBQ\n- 가기 전에 영업시간 확인'},
- kid:{name:'아이',ic:'👶',cls:'t-lav',memo:'아이 챙기기\n- 낮잠 13:30~15:30\n- 응급 전화 911\n- 큰 병원: Guam Regional Medical City (데데도)\n- 해열제, 체온계는 손 닿는 곳에'}
 };
 
 const CATS = [['식비','🍽️','#8fd14f','#1c3a00'],['쇼핑','🛍️','#ffc145','#3a2600'],['교통','🚗','#5ab8ff','#00264d'],['투어','🌴','#ff5d8f','#4a0021'],['아이','🍼','#a99bff','#1e1360'],['기타','✨','#ff8a5b','#4a1500']];
@@ -239,8 +239,8 @@ function home(){
   head=`<p class="hi">SI YU'OS MA'ASE · 고마웠어, 괌</p><p style="font:400 30px/1.2 Jua,sans-serif;margin:6px 0 0;color:#fff">우리의 4박 6일</p>
   <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px"><div class="box" style="margin:0"><small style="color:#9cc3ff">현지 지출</small><br><b style="font-size:20px">${man(sp.k)}</b></div></div>`;
  }
- const pk=packStats();const T={prep:['tile','t-teal','✅','준비',st.must.length?`할 일 ${st.left.length} · 준비물 ${pk.all.length-pk.done.length} 남음`:'할 일 · 준비물'],sched:['tile','t-mango','📅','일정','날짜별로 짜기'],money:['tile','t-coral','💵','지출',`지금까지 ${man(sp.k)}`],info:['tile','t-hib','🌴','여행 정보','항공 · 숙소 · 투어 · 맛집']};
- const order=m==='prep'?['prep','sched','money','info']:['sched','money','info','prep'];
+ const pk=packStats();const T={prep:['tile','t-teal','✅','준비',st.must.length?`할 일 ${st.left.length} · 준비물 ${pk.all.length-pk.done.length} 남음`:'할 일 · 준비물'],sched:['tile','t-mango','📅','일정','날짜별로 짜기'],money:['tile','t-coral','💵','지출',`지금까지 ${man(sp.k)}`],info:['tile','t-hib','🌴','여행 정보','항공 · 숙소 · 투어 · 맛집'],memo:['tile','t-lime','📝','메모',S.memos.length?`${S.memos.length}개 적어 둠`:'적어 둔 메모 보기']};
+ const order=m==='prep'?['prep','sched','money','info','memo']:['sched','money','info','prep','memo'];
  const ms=[...S.memos].sort((a,b)=>(b.pinned?1:0)-(a.pinned?1:0)||(b.at||0)-(a.at||0)).slice(0,3);
  return `<div class="hero" style="position:relative">${HERO}<button class="gear" data-act="settings" aria-label="화면 모드와 환율">⚙️</button></div><div class="top" style="padding-top:12px">${head}${S.status?`<p class="status">${esc(S.status)}</p>`:''}</div>
  <div class="tiles four">${order.map(k=>{const t=T[k];return `<button class="${t[0]} ${t[1]}" data-go="${k==='sched'?'schedule':k}"><span class="ic" aria-hidden="true">${t[2]}</span><div><b>${t[3]}</b><span>${esc(t[4])}</span></div></button>`}).join('')}</div>
@@ -279,7 +279,6 @@ const IF={
  flight:{type:'one',fields:[['air','항공사','예: 진에어'],['code','예약 번호','예: AB1234'],['go','가는 편','예: 2/10 19:55 김해 → 00:55 괌'],['back','오는 편','예: 2/15 02:50 괌 → 06:40 김해'],['seat','좌석','예: 23A·B·C'],['bag','수하물','예: 1인 23kg × 2개']]},
  hotel:{type:'one',fields:[['name','숙소 이름','예: 두짓비치 리조트'],['code','예약 번호',''],['in','체크인','예: 2/10'],['out','체크아웃','예: 2/15'],['cancel','무료 취소 마감','예: 2/7'],['tel','전화',''],['place','지도 검색어','예: Dusit Beach Resort Guam']]},
  tour:{type:'list',unit:'투어 · 맛집',fields:[['kind','종류',''],['name','이름','예: 밸리 오브 라떼 / 타시 그릴'],['when','날짜 · 시간','예: 2/12 09:00'],['what','내용 · 먹을 것','예: 점심 포함 / 선셋 디너'],['price','요금','예: 성인 $118'],['code','예약 번호',''],['place','지도 검색어','예: Tasi Grill Guam']]},
- kid:{type:'one',fields:[['nap','낮잠 시간','예: 13:30~15:30'],['hospital','가까운 병원',''],['sos','응급 연락처','예: 911'],['care','주의할 점','']]}
 };
 const KINDS=[['tour','🌴 투어'],['food','🍽️ 맛집']];
 const fform=(fs,v,del)=>`<div id="iform">${fs.map(([key,lab,ph])=>key==='kind'?`<input type="hidden" id="f_kind" value="${esc((v||{}).kind||S.ikindDef||'tour')}"><div class="cats" style="margin:4px 0">${KINDS.map(([k,n])=>`<button class="cat ${((v||{}).kind||S.ikindDef||'tour')===k?'on':''}" data-ikind="${k}">${n}</button>`).join('')}</div>`:`<label class="muted" style="display:block;margin:8px 0 4px">${lab}</label><input type="text" id="f_${key}" maxlength="80" placeholder="${esc(ph)}" value="${esc((v||{})[key]||'')}">`).join('')}
@@ -293,7 +292,7 @@ function info(k){const I=INFO[k];const F=IF[k];const D=(S.infoDocs||{})[k]||{};c
   const kf=k==='tour'?(S.kf||'all'):'all';const kfBar=k==='tour'?`<div class="cats" style="margin:0 0 10px">${[['all','전체'],...KINDS].map(([x,n])=>`<button class="cat ${kf===x?'on':''}" data-kf="${x}">${n} ${x==='all'?items.length:items.filter(it=>(it.kind||'tour')===x).length}</button>`).join('')}</div>`:'';
   body=kfBar+items.map((it,i)=>kf!=='all'&&(it.kind||'tour')!==kf&&S.iedit!==String(i)?'':`<div class="card">${S.iedit===String(i)?`<h3>${esc(F.unit)} 고치기</h3>`+fform(F.fields,it,true):`<div class="row" style="align-items:center;margin-bottom:8px"><h3 style="margin:0">${k==='tour'?(it.kind==='food'?'🍽️ ':'🌴 '):''}${esc(it.name||F.unit)}</h3><button class="btn ghost" data-act="iEdit" data-i="${i}" data-k="${k}">✏️ 고치기</button></div>${fview(F.fields.filter(f=>f[0]!=='name'),it)}`}</div>`).join('')
   +(S.iedit==='new'?`<div class="card"><h3>＋ 새 ${esc(F.unit)}</h3>${fform(F.fields,{},false)}</div>`:`<button class="btn wide" data-act="iEdit" data-i="new" data-k="${k}" style="margin-bottom:12px">＋ ${esc(F.unit)} 추가</button>`)}
- return `<div class="ihead ${I.cls}"><div class="bar"><button class="back" data-go="home" aria-label="처음으로" style="background:rgba(10,42,87,.85)">←</button><h1>🌴 여행 정보</h1></div><div class="itabs">${['flight','hotel','tour','kid'].map(x=>`<button class="itab ${x===k?'on':''}" data-itab="${x}">${INFO[x].ic} ${INFO[x].name}</button>`).join('')}</div></div>
+ return `<div class="ihead ${I.cls}"><div class="bar"><button class="back" data-go="home" aria-label="처음으로" style="background:rgba(10,42,87,.85)">←</button><h1>🌴 여행 정보</h1></div><div class="itabs">${['flight','hotel','tour'].map(x=>`<button class="itab ${x===k?'on':''}" data-itab="${x}">${INFO[x].ic} ${INFO[x].name}</button>`).join('')}</div></div>
  <div class="pane">${body}
  <div class="card"><h3>📝 메모</h3><textarea id="infoNote" rows="6" placeholder="${esc(I.name)} 관련 메모" style="line-height:1.6">${esc(txt==null?'':txt)}</textarea><button class="btn wide" data-act="saveInfo" data-k="${k}" style="margin-top:8px">메모 저장</button><p class="note">아내와 같이 보는 칸이에요</p></div></div>`;
 }
@@ -378,7 +377,7 @@ function memo(){
 
 function render(){
  const v=(location.hash||'#home').slice(1);const app=$('#app');let h;
- if(v==='sos')h=sos();else if(v==='schedule')h=schedule();else if(v==='info')h=info(S.infoTab||'flight');else if(INFO[v]||v==='food'){if(v==='food')v='tour';S.infoTab=v;h=info(v)}else if(v==='prep')h=prep();else if(v==='money')h=money();else if(v==='memo')h=memo();else h=home();
+ if(v==='sos')h=sos();else if(v==='schedule')h=schedule();else if(v==='info')h=info(S.infoTab||'flight');else if(INFO[v]||v==='food'||v==='kid'){if(v==='food')v='tour';if(v==='kid')v='flight';S.infoTab=v;h=info(v)}else if(v==='prep')h=prep();else if(v==='money')h=money();else if(v==='memo')h=memo();else h=home();
  const keep={};for(const id of ['amt','expMemo','expDate','memoIn','newPrep','infoNote','qIn','qAmt','qT','qCur','peTitle','peDue','peDet']){const el=document.getElementById(id);if(el&&(el.value||id.startsWith('pe')))keep[id]=el.value}
  const sk={};if(S.sedit&&S.sedit===S._se)for(const id of ['sT','sTitle','sSub','sMap','sKid']){const el=document.getElementById(id);if(el)sk[id]=id==='sKid'?el.checked:el.value}S._se=S.sedit;
  const ik={};if(S.iedit&&S.iedit===S._ie&&(S.infoTab||'')===S._it)for(const el of document.querySelectorAll('#iform input'))ik[el.id]=el.value;S._ie=S.iedit;S._it=S.infoTab||'';
@@ -515,6 +514,7 @@ window.startData=(db,code)=>{
    if(!s.metadata.fromCache&&!s.docs.length&&!S.schedSeeded){S.schedSeeded=true;Promise.all(DAYS.flatMap((d,di)=>d.items.map((it,i)=>db.doc('sched/s'+di+'_'+i).set({day:d.d,t:it.t,title:it.title,sub:it.sub||'',map:it.map||'',kid:!!it.kid})))).catch(()=>{})}}
    render()},fail);
  db.collection('info').onSnapshot(s=>{if(!s.metadata.fromCache&&!s.docs.length&&!S.infoSeeded){S.infoSeeded=true;Promise.all(Object.entries(INFO).map(([k,v])=>db.doc('info/'+k).set(k==='kid'?{text:v.memo,fields:{nap:'13:30~15:30',hospital:'Guam Regional Medical City (데데도)',sos:'911',care:''},at:Date.now()}:{text:v.memo,at:Date.now()}))).catch(()=>{})}S.infoNotes={};S.infoDocs={};for(const x of s.docs){const v=x.data()||{};S.infoDocs[x.id]=v;S.infoNotes[x.id]=v.text||''}
+  {const K0=S.infoDocs.kid;if(K0&&!K0.moved&&!s.metadata.fromCache&&!S.migKid){S.migKid=true;const seed={nap:'13:30~15:30',hospital:'Guam Regional Medical City (데데도)',sos:'911',care:''};const lab={nap:'낮잠',hospital:'병원',sos:'응급',care:'주의할 점'};const f=K0.fields||{};const parts=Object.keys(lab).filter(x=>(f[x]||'').trim()&&f[x]!==seed[x]).map(x=>lab[x]+': '+f[x]);const tx=(K0.text||'').trim();if(tx&&tx!==KID_MEMO)parts.push(tx);Promise.all([parts.length?db.collection('memos').add({text:'👶 아이 정보\n'+parts.join('\n'),pinned:false,check:false,done:false,by:K0.by||null,at:Date.now()}):null,db.doc('info/kid').update({moved:true})]).catch(()=>{S.migKid=false})}}
   {const F0=S.infoDocs.food,T0=S.infoDocs.tour;if(F0&&!F0.merged&&!s.metadata.fromCache&&!S.migFood){S.migFood=true;const items=[...((T0&&T0.items)||[]).map(x=>({kind:'tour',...x})),...(F0.items||[]).map(x=>({...x,kind:'food'}))];const ft=(F0.text||'').trim();const tt=((T0&&T0.text)||'').trim();const text=ft?(tt?tt+'\n\n'+ft:ft):tt;Promise.all([T0?db.doc('info/tour').update({items,text}):db.doc('info/tour').set({items,text,at:Date.now()}),db.doc('info/food').update({merged:true})]).catch(()=>{S.migFood=false})}}const busy=document.activeElement&&document.activeElement.id==='infoNote';if(!busy)render()},fail);
  db.doc('settings/main').onSnapshot(s=>{if(s.exists){const v=s.data();S.set={rate:+v.rate||1400,budget:+v.budget||2000000}}render()},fail);
 };
