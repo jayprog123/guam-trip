@@ -239,7 +239,7 @@ function home(){
   head=`<p class="hi">SI YU'OS MA'ASE · 고마웠어, 괌</p><p style="font:400 30px/1.2 Jua,sans-serif;margin:6px 0 0;color:#fff">우리의 4박 6일</p>
   <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px"><div class="box" style="margin:0"><small style="color:#9cc3ff">현지 지출</small><br><b style="font-size:20px">${man(sp.u*S.set.rate)}</b></div></div>`;
  }
- const pk=packStats();const T={prep:['tile','t-teal','✅','준비',st.must.length?`할 일 ${st.left.length} · 준비물 ${pk.all.length-pk.done.length} 남음`:'할 일 · 준비물'],sched:['tile','t-mango','📅','일정','날짜별로 짜기'],money:['tile','t-coral','💵','지출',`${man(sp.u*S.set.rate)} / ${man(S.set.budget)}`],info:['tile','t-hib','🌴','여행 정보','항공 · 숙소 · 투어 · 맛집']};
+ const pk=packStats();const T={prep:['tile','t-teal','✅','준비',st.must.length?`할 일 ${st.left.length} · 준비물 ${pk.all.length-pk.done.length} 남음`:'할 일 · 준비물'],sched:['tile','t-mango','📅','일정','날짜별로 짜기'],money:['tile','t-coral','💵','지출',`지금까지 ${man(sp.u*S.set.rate)}`],info:['tile','t-hib','🌴','여행 정보','항공 · 숙소 · 투어 · 맛집']};
  const order=m==='prep'?['prep','sched','money','info']:['sched','money','info','prep'];
  const ms=[...S.memos].sort((a,b)=>(b.pinned?1:0)-(a.pinned?1:0)||(b.at||0)-(a.at||0)).slice(0,3);
  return `<div class="hero" style="position:relative">${HERO}<button class="gear" data-act="settings" aria-label="화면 모드와 환율">⚙️</button></div><div class="top" style="padding-top:12px">${head}${S.status?`<p class="status">${esc(S.status)}</p>`:''}</div>
@@ -343,8 +343,8 @@ function money(){
  const bars=CATS.map(([c,ic,bg])=>{const v=sp.by[c]||0;const w=sp.u?Math.round(v/sp.u*100):0;return `<div class="row"><span>${ic} ${c}</span><span>${usd(v)}</span></div><div class="meter"><i style="width:${w}%;background:${bg}"></i></div>`}).join('');
  const edate=e=>e.date||(e.at?new Date(e.at+10*3600e3).toISOString().slice(0,10):'');let lastD='';const list=[...S.exp].sort((a,b)=>edate(b).localeCompare(edate(a))||(b.at||0)-(a.at||0)).slice(0,60).map(e=>{const dd=edate(e);const hd=dd!==lastD?`<p class="grp" style="font-size:16px;margin:12px 0 2px">📅 ${dd?md(dd):'날짜 없음'}</p>`:'';lastD=dd;return hd+(()=>{const c=CATS.find(x=>x[0]===e.cat)||CATS[5];return `<div class="it"><div class="dot" style="background:${c[2]};color:${c[3]}">${c[1]}</div><div style="flex:1"><b style="font-size:15px">${esc(e.memo||e.cat)}</b>${e.cash?' <span class="due ok">현금</span>':''}<div class="muted" style="font-size:12px">${esc(who(e.by))}</div></div><div style="text-align:right"><b>${usd(+e.usd||0)}</b><div class="muted" style="font-size:12px">${won((+e.usd||0)*r)}</div></div><button class="ib" data-delexp="${esc(e.id)}" aria-label="삭제">🗑️</button></div>`})()}).join('');
  return `<div class="top"><div class="bar"><button class="back" data-go="home" aria-label="처음으로">←</button><h1>지출</h1><button class="chip" data-act="rate">$1 = ${r.toLocaleString('ko-KR')}원 ✎</button></div>
- <p class="sub" style="margin-top:10px">현지에서 쓴 돈 (항공·호텔 제외)</p><div class="row" style="justify-content:flex-start;gap:10px"><span class="money">${usd(sp.u)}</span><span class="sub">${man(k)}</span></div>
- <div class="meter"><i style="width:${pct}%;background:var(--mango)"></i></div><div class="row" style="font-size:14px"><span>현지 예산 ${man(S.set.budget)}의 ${pct}%</span><span style="color:#7ff0dc">${man(Math.max(0,S.set.budget-k))} 남음</span></div>
+ <p class="sub" style="margin-top:10px">지금까지 쓴 돈</p><div class="row" style="justify-content:flex-start;gap:10px"><span class="money">${usd(sp.u)}</span><span class="sub">${man(k)}</span></div>
+ 
  ${sp.cash?`<p class="sub">💵 현금으로 쓴 돈 ${usd(sp.cash)}</p>`:''}${S.status?`<p class="status">${esc(S.status)}</p>`:''}</div>
  <div class="pane"><div class="card"><h3>➕ 빠른 입력</h3>
  <div class="row" style="align-items:center"><input type="number" id="amt" inputmode="decimal" step="0.01" min="0" placeholder="$ 금액" style="font-size:22px;font-weight:700"><span class="muted" id="amtK" style="white-space:nowrap">0원</span></div>
