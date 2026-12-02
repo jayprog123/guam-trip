@@ -488,8 +488,8 @@ window.startData=(db,code)=>{
  const sub=(path,key)=>db.collection(path).onSnapshot(s=>{S[key]=s.docs.map(x=>({id:x.id,...x.data()}));render();
    if(key==='prep'&&!s.metadata.fromCache&&!s.docs.length&&!S.seeded){S.seeded=true;Promise.all(SEED.map(([id,group,order,title,due,detail,phone])=>db.doc('prep/'+id).set({group,order,title,due:due||'',detail:detail||'',phone:phone||'',done:false}))).catch(()=>{})}},fail);
  sub('prep','prep');sub('expenses','exp');sub('memos','memos');render();
- db.collection('sched').onSnapshot(s=>{S.sched=s.docs.map(x=>({id:x.id,...x.data()}));if(!s.metadata.fromCache){S.schedLoaded=true;
-   if(!s.docs.length&&!S.schedSeeded){S.schedSeeded=true;Promise.all(DAYS.flatMap((d,di)=>d.items.map((it,i)=>db.doc('sched/s'+di+'_'+i).set({day:d.d,t:it.t,title:it.title,sub:it.sub||'',map:it.map||'',kid:!!it.kid})))).catch(()=>{})}}
+ db.collection('sched').onSnapshot(s=>{S.sched=s.docs.map(x=>({id:x.id,...x.data()}));if(!s.metadata.fromCache||s.docs.length){S.schedLoaded=true;
+   if(!s.metadata.fromCache&&!s.docs.length&&!S.schedSeeded){S.schedSeeded=true;Promise.all(DAYS.flatMap((d,di)=>d.items.map((it,i)=>db.doc('sched/s'+di+'_'+i).set({day:d.d,t:it.t,title:it.title,sub:it.sub||'',map:it.map||'',kid:!!it.kid})))).catch(()=>{})}}
    render()},fail);
  db.collection('info').onSnapshot(s=>{if(!s.metadata.fromCache&&!s.docs.length&&!S.infoSeeded){S.infoSeeded=true;Promise.all(Object.entries(INFO).map(([k,v])=>db.doc('info/'+k).set(k==='kid'?{text:v.memo,fields:{nap:'13:30~15:30',hospital:'Guam Regional Medical City (데데도)',sos:'911',care:''},at:Date.now()}:{text:v.memo,at:Date.now()}))).catch(()=>{})}S.infoNotes={};S.infoDocs={};for(const x of s.docs){const v=x.data()||{};S.infoDocs[x.id]=v;S.infoNotes[x.id]=v.text||''}const busy=document.activeElement&&document.activeElement.id==='infoNote';if(!busy)render()},fail);
  db.doc('settings/main').onSnapshot(s=>{if(s.exists){const v=s.data();S.set={rate:+v.rate||1400,budget:+v.budget||2000000}}render()},fail);
@@ -521,8 +521,8 @@ else{
  const P=p=>`families/${code}/${p}`;
  const wrap=s=>({id:s.id,exists:s.exists(),data:()=>s.data(),metadata:{fromCache:s.metadata.fromCache}});
  const db={
-  doc:p=>({set:d=>setDoc(doc(fs,P(p)),d),update:d=>updateDoc(doc(fs,P(p)),d),delete:()=>deleteDoc(doc(fs,P(p))),onSnapshot:(n,e)=>onSnapshot(doc(fs,P(p)),s=>n(wrap(s)),e)}),
-  collection:p=>({add:d=>addDoc(collection(fs,P(p)),d),onSnapshot:(n,e)=>onSnapshot(collection(fs,P(p)),s=>n({docs:s.docs.map(wrap),metadata:{fromCache:s.metadata.fromCache}}),e)})
+  doc:p=>({set:d=>setDoc(doc(fs,P(p)),d),update:d=>updateDoc(doc(fs,P(p)),d),delete:()=>deleteDoc(doc(fs,P(p))),onSnapshot:(n,e)=>onSnapshot(doc(fs,P(p)),{includeMetadataChanges:true},s=>n(wrap(s)),e)}),
+  collection:p=>({add:d=>addDoc(collection(fs,P(p)),d),onSnapshot:(n,e)=>onSnapshot(collection(fs,P(p)),{includeMetadataChanges:true},s=>n({docs:s.docs.map(wrap),metadata:{fromCache:s.metadata.fromCache}}),e)})
  };
  window.startData(db,code);
 }
