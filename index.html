@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>우리 가족 괌 여행</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="괌 여행">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0a2a57">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: 신나는 가족 여행 앱. 짧고 다정한 말, 큰 글자.
+IDEA: 괌 깃발(짙은 남색 + 빨간 테두리) 위에 트로피컬 원색 타일을 올린 여행 수첩.
+PICTURE: 투몬 노을, 야자수, 라떼 스톤, 물결이 있는 머리 그림. 여행 중엔 '지금 할 일' 카드가 주인공.
+COLOUR and TYPE: 남색 #0a2a57, 빨강 #d7263d, 망고 #ffc145, 청록 #19c2a6, 히비스커스 #ff5d8f. Jua 제목 + Noto Sans KR 본문.
+LAYOUT: 휴대폰 한 손 화면. 최대 520px 가운데, 2열 큰 타일, 상세 화면은 같은 틀.
+*/
+:root{color-scheme:light dark;--navy:#0a2a57;--navy2:#123a73;--navy3:#1d4f94;--red:#d7263d;--mango:#ffc145;--teal:#19c2a6;--hib:#ff5d8f;--sky:#5ab8ff;--lime:#8fd14f;--coral:#ff8a5b;--lav:#a99bff;--paper:#eaf4ff;--ink:#0a2a57;--muted:#3e6396}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--navy);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+.app{padding-bottom:80px;max-width:520px;margin:0 auto;min-height:100vh;background:var(--paper);border-left:6px solid var(--red);border-right:6px solid var(--red);position:relative}
+@media(max-width:540px){.app{border-left-width:4px;border-right-width:4px}}
+.top{background:var(--navy);color:#fff;padding:14px 16px 16px}
+.bar{display:flex;align-items:center;gap:10px;min-height:44px}
+.bar h1{font:400 24px/1.1 Jua,sans-serif;margin:0}
+.back{width:44px;height:44px;border:0;border-radius:12px;background:var(--navy2);color:#fff;font-size:22px;cursor:pointer}
+.chip{margin-left:auto;background:var(--navy2);color:var(--mango);border:0;border-radius:20px;padding:6px 12px;font-size:14px;cursor:pointer;white-space:nowrap}
+.hero svg{display:block;width:100%;height:auto}
+.hi{font-size:14px;color:var(--mango);letter-spacing:.5px;margin:0}
+.big{font:400 clamp(44px,13vw,60px)/1 Jua,sans-serif;margin:4px 0 0;color:#fff}
+.sub{color:#b9d6ff;font-size:15px;margin:2px 0 0}
+.box{background:var(--navy2);border-radius:14px;padding:12px 14px;margin-top:12px}
+.row{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.meter{height:10px;background:var(--navy3);border-radius:6px;margin:8px 0;overflow:hidden}.meter i{display:block;height:100%;background:var(--teal);border-radius:6px}
+.warn{color:var(--mango);font-size:15px;margin:0}
+.now{background:var(--mango);color:#3a2600;border-radius:14px;padding:12px 14px;margin-top:10px}
+.now small{font-weight:700;font-size:13px}.now b{display:block;font-size:19px}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:16px}
+.tile{border:0;border-radius:18px;padding:14px;text-align:left;cursor:pointer;min-height:104px;display:flex;flex-direction:column;justify-content:space-between;transition:transform .12s}
+.tile:active{transform:scale(.97)}.tile:focus-visible,button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--mango);outline-offset:2px}
+.tile .ic{font-size:28px;line-height:1}.tile b{font:400 21px/1.1 Jua,sans-serif;display:block;margin-top:8px}.tile span{font-size:14px;font-weight:500}
+.t-teal{background:var(--teal);color:#003b33}.t-mango{background:var(--mango);color:#3a2600}.t-red{background:#ff7a86;color:#4a0010}.t-sky{background:var(--sky);color:#00264d}.t-hib{background:var(--hib);color:#4a0021}.t-lime{background:var(--lime);color:#1c3a00}.t-coral{background:var(--coral);color:#4a1500}.t-lav{background:var(--lav);color:#1e1360}.t-navy{background:var(--navy2);color:#fff}
+.tiles.four .tile{min-height:132px}.tiles.four .tile .ic{font-size:34px}.tiles.four .tile b{font-size:24px}
+.sos-fab{position:fixed;right:max(14px,calc(50% - 246px));bottom:18px;z-index:15;background:#e0112b;color:#fff;border:3px solid #fff;border-radius:30px;padding:10px 16px;font:400 18px/1 Jua,sans-serif;text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,.35)}
+.call{display:flex;align-items:center;gap:12px;background:#fff;border:2px solid #ffc9cf;border-radius:16px;padding:12px 14px;margin-bottom:10px;text-decoration:none;color:var(--ink)}
+.call b{display:block;font-size:17px}.call small{color:var(--muted);font-size:13px}.call .ph{text-decoration:none;margin-left:auto;background:#e0112b;color:#fff;border-radius:12px;padding:10px 12px;font-weight:700;white-space:nowrap}
+.big911{display:block;text-align:center;background:#e0112b;color:#fff;border-radius:18px;padding:18px;text-decoration:none;font:400 30px/1.1 Jua,sans-serif;margin-bottom:12px}.big911 small{display:block;font:500 14px 'Noto Sans KR';margin-top:6px}
+.phrase{background:#fff;border-radius:14px;border:2px solid #cfe3ff;padding:12px 14px;margin-bottom:8px}.phrase b{display:block;font-size:20px;color:var(--navy);line-height:1.35}.phrase span{font-size:14px;color:var(--muted)}
+.gear{position:absolute;top:10px;right:10px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(10,42,87,.75);font-size:20px;cursor:pointer}
+.itabs{display:flex;gap:6px;overflow-x:auto;margin-top:12px;padding-bottom:2px}.itab{flex:none;border:0;border-radius:20px;padding:8px 12px;background:rgba(255,255,255,.6);color:var(--navy);font-weight:700;min-height:40px;cursor:pointer;font-size:14px}.itab.on{background:var(--navy);color:#fff}
+.top .itab{background:var(--navy2);color:#fff}.top .itab.on{background:var(--mango);color:#3a2600}
+.mini{display:flex;gap:8px;align-items:flex-start;padding:8px 0;border-top:1px solid #e2eeff;font-size:15px}.mini p{margin:0;flex:1;overflow-wrap:anywhere}
+.ev .edit{margin-left:auto}
+input[type=time]{min-height:46px;border:2px solid #a8cbff;border-radius:12px;padding:8px;font-size:16px;background:#fff;color:var(--ink)}
+.tiles .tile:last-child:nth-child(odd){grid-column:1/-1;min-height:80px}
+.pane{padding:16px}
+.card{background:#fff;border-radius:16px;padding:14px;border:2px solid #cfe3ff;margin-bottom:12px}
+.card h3{font:400 19px/1.2 Jua,sans-serif;margin:0 0 6px;color:var(--navy)}
+.muted{color:var(--muted);font-size:14px}
+.days{display:flex;gap:6px;margin-top:12px;overflow-x:auto;scroll-snap-type:x mandatory}
+.day{flex:1 0 46px;scroll-snap-align:start;border:0;border-radius:12px;padding:6px 0;background:var(--navy2);color:#fff;cursor:pointer;min-height:52px}
+.day small{display:block;font-size:12px;color:#9cc3ff}.day b{font-size:18px}
+.day.on{background:var(--mango);color:#3a2600}.day.on small{color:#5a3d00}
+.dtitle{font:400 20px/1.2 Jua,sans-serif;color:var(--mango);margin:12px 0 0}
+.tl{display:grid;grid-template-columns:54px 1fr;gap:10px;margin-bottom:10px}
+.tl .tm{font-weight:700;color:var(--navy);text-align:right;padding-top:12px;font-size:15px;white-space:nowrap}
+.ev{border-radius:16px;padding:12px 14px;background:#fff;border:2px solid #cfe3ff}
+.ev b{font-size:17px;display:block}.ev p{margin:4px 0 0;font-size:14px}
+.ev.live{background:var(--hib);border-color:var(--hib);color:#4a0021}.ev.kid{background:#e3deff;border-color:#c9bfff;color:#1e1360}
+.acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.btn{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:8px 12px;border-radius:12px;border:0;background:var(--navy);color:#fff;font-size:14px;font-weight:500;cursor:pointer;text-decoration:none}
+.btn.ghost{background:#e2eeff;color:var(--navy)}.btn.red{background:var(--red)}.btn.wide{width:100%;justify-content:center;min-height:48px;font-size:16px}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:15px}.kv dt{color:var(--muted)}.kv dd{margin:0;text-align:right;font-weight:500}
+.tip{background:#fff1cf;border-radius:16px;padding:12px 14px;color:#5a3d00;margin-bottom:12px}.tip h3{color:#5a3d00}
+.ihead{padding:16px;color:var(--navy)}.ihead h2{font:400 26px/1.15 Jua,sans-serif;margin:8px 0 0}.ihead p{margin:4px 0 0;font-weight:500}
+.grp{font:400 19px/1.2 Jua,sans-serif;color:var(--navy);margin:14px 0 8px}
+.chk{display:flex;align-items:flex-start;gap:10px;padding:10px 0;border-bottom:1px solid #e2eeff}.chk:last-child{border:0}
+.box2{width:30px;height:30px;flex:none;border-radius:8px;border:3px solid var(--sky);background:#fff;cursor:pointer;display:grid;place-items:center;color:#fff;font-weight:700}
+.chk.done .box2{background:var(--teal);border-color:var(--teal)}.chk.done .ct{color:#6b7f99;text-decoration:line-through}
+.ct{flex:1;cursor:pointer;font-size:16px;font-weight:500;background:none;border:0;text-align:left;padding:2px 0}
+.due{font-size:12px;font-weight:700;border-radius:8px;padding:2px 8px;white-space:nowrap;background:#ffe0e4;color:#9d0018}.due.ok{background:#fff1cf;color:#6b4a00}
+.who{font-size:12px;font-weight:700;border-radius:10px;padding:2px 8px;background:#d7e8ff;color:var(--navy);white-space:nowrap}
+.det{margin:6px 0 0 40px;font-size:14px;color:var(--muted);white-space:pre-wrap}
+input[type=text],input[type=number],select,textarea{width:100%;min-height:46px;border:2px solid #a8cbff;border-radius:12px;padding:8px 12px;font-size:16px;background:#fff;color:var(--ink)}
+.cats{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.cat{border:0;border-radius:20px;padding:8px 14px;background:#e4f5d6;color:#1c3a00;font-size:15px;cursor:pointer;min-height:40px}.cat.on{background:var(--lime);font-weight:700}
+.money{font:400 40px/1 Jua,sans-serif;color:#fff}
+.bars .row{font-size:15px}.bars .meter{background:#e2eeff;margin:4px 0 10px}
+.list .it{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid #e2eeff}.list .it:last-child{border:0}
+.dot{width:36px;height:36px;border-radius:50%;flex:none;display:grid;place-items:center;font-size:17px}
+.memo{border-radius:16px;padding:12px 14px;background:#fff;border:2px solid #cfe3ff;margin-bottom:10px;display:flex;gap:10px;align-items:flex-start}.memo.pin{background:var(--mango);border-color:var(--mango);color:#3a2600}
+.memo p{margin:0;font-size:16px;white-space:pre-wrap;overflow-wrap:anywhere}.memo .meta{font-size:12px;margin-top:4px;color:var(--muted)}.memo.pin .meta{color:#5a3d00}
+.ib{border:0;background:none;font-size:20px;cursor:pointer;min-width:40px;min-height:40px;border-radius:10px}
+.photo{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;border-radius:12px;background:#bdeee5}
+.drop{border:3px dashed var(--sky);border-radius:14px;min-height:120px;display:grid;place-items:center;text-align:center;color:var(--navy3);background:#fff;cursor:pointer;padding:10px}
+.drop img{max-width:100%;max-height:220px;border-radius:10px}
+.lines input{margin-bottom:6px}
+.empty{text-align:center;color:var(--muted);padding:24px 10px}
+.note{font-size:13px;color:var(--muted);margin:8px 0 0}
+.sheet{position:fixed;inset:0;background:rgba(5,20,45,.55);display:none;align-items:flex-end;justify-content:center;z-index:20}.sheet.open{display:flex}
+.sheet .in{background:var(--paper);width:100%;max-width:520px;border-radius:22px 22px 0 0;padding:18px 16px 24px;border-top:6px solid var(--red)}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 0}.seg button{border:0;border-radius:12px;min-height:44px;background:#e2eeff;color:var(--navy);cursor:pointer}.seg button.on{background:var(--navy);color:#fff}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 16px;border-radius:12px;font-size:15px;display:none;z-index:30;border:2px solid var(--mango)}
+.status{font-size:13px;color:#ffd9a0;margin:6px 0 0}
+@media(prefers-reduced-motion:reduce){.tile{transition:none}}
+</style>
+</head>
+<body>
+<div class="app" id="app"><div class="top"><p class="hi">HAFA ADAI! 우리 가족 괌 여행</p><p class="big">불러오는 중</p></div></div>
+<a class="sos-fab" href="#sos" aria-label="긴급 도움">🚨 긴급</a>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="설정"><div class="in" id="sheetIn"></div></div>
+<div class="toast" id="toast" role="status"></div>
+<script>
+{
+const HERO = `<svg viewBox="0 0 400 170" role="img" aria-label="투몬 바다의 노을과 야자수, 라떼 스톤">
+<rect width="400" height="170" fill="#0a2a57"/>
+<g fill="#fff" opacity=".8"><circle cx="40" cy="22" r="1.5"/><circle cx="120" cy="14" r="1.2"/><circle cx="200" cy="30" r="1.4"/><circle cx="330" cy="18" r="1.3"/><circle cx="370" cy="40" r="1"/></g>
+<rect y="66" width="400" height="16" fill="#c2185b"/><rect y="82" width="400" height="16" fill="#ff5d3a"/><rect y="98" width="400" height="14" fill="#ffb02e"/>
+<circle cx="285" cy="108" r="30" fill="#ffd36b"/><circle cx="285" cy="108" r="22" fill="#ffe7a3"/>
+<rect y="112" width="400" height="58" fill="#0f8c7e"/>
+<path d="M0 120q25-9 50 0t50 0 50 0 50 0 50 0 50 0 50 0 50 0" stroke="#5fe0c9" stroke-width="3.5" fill="none"/>
+<path d="M0 136q25-9 50 0t50 0 50 0 50 0 50 0 50 0 50 0 50 0" stroke="#a7f2e4" stroke-width="2.5" fill="none"/>
+<path d="M0 152q25-9 50 0t50 0 50 0 50 0 50 0 50 0 50 0 50 0" stroke="#5fe0c9" stroke-width="2" fill="none"/>
+<path d="M58 118q6-40 16-74" stroke="#5a3410" stroke-width="7" fill="none" stroke-linecap="round"/>
+<g stroke="#1f6b1a" stroke-width="7" fill="none" stroke-linecap="round"><path d="M74 44q-30-8-46 12"/><path d="M74 44q-18-22-42-16"/><path d="M74 44q8-24 32-20"/><path d="M74 44q32-6 44 14"/><path d="M74 44q14 8 16 30"/></g>
+<circle cx="70" cy="50" r="4" fill="#7a4a12"/><circle cx="78" cy="51" r="4" fill="#7a4a12"/>
+<g fill="#6f6d66"><rect x="340" y="92" width="12" height="22"/><rect x="364" y="96" width="11" height="18"/></g>
+<g fill="#9b998f"><ellipse cx="346" cy="90" rx="16" ry="6"/><ellipse cx="369.5" cy="94" rx="14" ry="5"/></g>
+<text x="16" y="164" fill="#d9fff6" font-size="12" font-family="Noto Sans KR,sans-serif" letter-spacing="1">GUAM · TUMON BAY</text>
+</svg>`;
+
+const DAYS = [
+ {d:'2027-02-10',w:'수',title:'출발하는 날',items:[
+  {t:'18:55',title:'김해공항 도착',sub:'출발 2시간 전 (한국 17:55) · 수하물 23kg 2개씩',map:'김해국제공항'},
+  {t:'20:55',title:'진에어 김해 → 괌',sub:'한국 19:55 출발 · 기내에서 아이 재우기'}]},
+ {d:'2027-02-11',w:'목',title:'천천히 쉬는 날',items:[
+  {t:'00:55',title:'괌 도착, 택시로 숙소',sub:'입국 심사 후 이동'},
+  {t:'10:00',title:'늦은 조식',sub:'호텔 조식 포함'},
+  {t:'11:00',title:'수영장과 투몬 비치',sub:'키즈 풀, 워터 슬라이드',map:'Tumon Beach Guam'},
+  {t:'14:00',kid:1,title:'아이 낮잠'},
+  {t:'18:00',title:'차모로 음식으로 첫 저녁',sub:'레드라이스, 켈라구엔',map:'Proa Restaurant Tumon Guam'}]},
+ {d:'2027-02-12',w:'금',title:'차모로 마을 가는 날',items:[
+  {t:'08:00',title:'렌터카로 남부 출발',sub:'탈로포포까지 약 45분 · 카시트 확인'},
+  {t:'09:00',title:'투어 (후보: 밸리 오브 라떼)',sub:'리버보트, 불 피우기, 물소 먹이 주기 · 점심 포함',map:'Valley of the Latte Adventure Park Talofofo Guam'},
+  {t:'13:30',kid:1,title:'호텔 복귀, 아이 낮잠',sub:'차에서 잠들면 그대로 재우기'},
+  {t:'16:00',title:'키즈 풀 물놀이'},
+  {t:'18:30',title:'저녁은 가볍게',sub:'호텔 근처에서'}]},
+ {d:'2027-02-13',w:'토',title:'바다 보는 날',items:[
+  {t:'09:00',title:'사랑의 절벽',sub:'덜 덥고 덜 붐비는 아침에',map:'Two Lovers Point Guam'},
+  {t:'11:00',title:'이파오 비치 공원',sub:'얕은 바다, 그늘에서 쉬기',map:'Ypao Beach Park Guam'},
+  {t:'14:00',kid:1,title:'아이 낮잠'},
+  {t:'16:00',title:'쇼핑',sub:'T 갤러리아 · 간식, 기저귀',map:'T Galleria by DFS Guam'},
+  {t:'18:00',title:'선셋 디너 (후보: 타시 그릴)',sub:'예약 필요',map:'Tasi Grill Dusit Thani Guam'}]},
+ {d:'2027-02-14',w:'일',title:'아무것도 안 하는 날',items:[
+  {t:'09:00',title:'늦잠, 조식, 수영장'},
+  {t:'10:30',title:'(선택) 피쉬아이 해중전망대',sub:'09~17시 · 계단이 많아 아기띠',map:'Fish Eye Marine Park Guam'},
+  {t:'14:00',kid:1,title:'아이 낮잠'},
+  {t:'18:00',title:'마지막 저녁'},
+  {t:'23:30',title:'체크아웃, 공항으로',sub:'택시 약 15분',map:'Antonio B. Won Pat International Airport'}]},
+ {d:'2027-02-15',w:'월',title:'집으로',items:[
+  {t:'02:50',title:'귀국편 출발',sub:'시간은 예약 후 확정'},
+  {t:'07:40',title:'김해 도착',sub:'한국 06:40'}]}
+];
+
+const INFO = {
+ flight:{name:'항공',ic:'✈️',cls:'t-red',memo:'진에어 (아직 예약 전)\n- 가는 편: 2/10(수) 한국 19:55 → 괌 00:55\n- 오는 편: 2/15(월) 새벽, 예약 후 시간 확인\n- 3인 왕복 약 140만 원 (12/2 조회)\n- 수하물 1인 23kg × 2개\n- 아이도 좌석 필요, 세 자리 나란히'},
+ hotel:{name:'숙소',ic:'🏨',cls:'t-sky',memo:'숙소 후보 (아직 예약 전)\n- 두짓비치 리조트: 2/10~2/15 5박, 오션뷰 조식 포함 1박 약 44만 원\n- 무료 취소 요금으로 예약하기\n- 두짓 골드 회원가와 비교\n- 2/11 새벽 2시 도착, 침대 가드 요청\n- 2살 아이는 조식 무료\n- 전화 +1 671-649-9000'},
+ tour:{name:'투어',ic:'🌴',cls:'t-hib',memo:'투어 후보 (아직 예약 전)\n- 밸리 오브 라떼: 탈로포포, 09:00 시작 약 4시간, 성인 $118, 점심 포함, 아이 요금 확인\n- 사랑의 절벽: 덜 붐비는 아침 9시쯤\n- 피쉬아이 해중전망대: 09~17시, 계단 많아 아기띠\n- 리조트 안 차모로 요리 체험'},
+ food:{name:'맛집',ic:'🍽️',cls:'t-lime',memo:'가 보고 싶은 곳\n- 타시 그릴(두짓타니) 선셋 디너, OpenTable 예약\n- 프로아: 차모로 음식\n- 꼭 먹어 보기: 레드라이스, 켈라구엔, BBQ\n- 편의점: ABC 스토어\n- 가기 전에 영업시간 확인'},
+ kid:{name:'아이',ic:'👶',cls:'t-lav',memo:'아이 챙기기\n- 낮잠 13:30~15:30\n- 응급 전화 911\n- 큰 병원: Guam Regional Medical City (데데도)\n- 해열제, 체온계는 손 닿는 곳에'}
+};
+
+const CATS = [['식비','🍽️','#8fd14f','#1c3a00'],['쇼핑','🛍️','#ffc145','#3a2600'],['교통','🚗','#5ab8ff','#00264d'],['투어','🌴','#ff5d8f','#4a0021'],['아이','🍼','#a99bff','#1e1360'],['기타','✨','#ff8a5b','#4a1500']];
+const TODO_G = [['book','🎫 예약'],['doc','🪪 서류'],['money','💳 돈 · 통신'],['go','🚪 출발 직전']];
+const PACK_G = [['packA','🧑 어른'],['packK','👶 아이'],['packC','🧴 공용']];
+const GROUPS = [...TODO_G,...PACK_G];
+const isTodo=g=>TODO_G.some(x=>x[0]===g);
+
+const S = {iedit:null,infoDocs:{},prepTab:'todo',qDest:'memo',sched:[],schedLoaded:false,sedit:null,infoTab:'flight',db:null,user:null,assets:null,me:null,names:{},prep:[],exp:[],memos:[],diary:[],set:{rate:1400,budget:2000000},status:'',open:{},day:null,cat:'식비',cash:false,photoBlob:null,photoUrl:null,saving:false};
+const $ = s=>document.querySelector(s);
+const esc = v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const gmap = q=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q);
+const won = n=>Math.round(n).toLocaleString('ko-KR')+'원';
+const man = n=>(Math.round(n/10000)).toLocaleString('ko-KR')+'만 원';
+const usd = n=>'$'+(Math.round(n*100)/100).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+function guamNow(){const g=new Date(Date.now()+10*3600e3);return {date:g.toISOString().slice(0,10),time:g.toISOString().slice(11,16)}}
+function store(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
+function mode(){const p=store('guam-mode');if(p&&p!=='auto')return p;const d=guamNow().date;return d<'2027-02-10'?'prep':'trip'}
+function dday(){const g=guamNow().date;return Math.round((Date.parse('2027-02-10')-Date.parse(g))/864e5)}
+function who(id){if(!id)return '';if(id===S.me)return '나';return id==='남편'||id==='아내'?id:'가족'}
+function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display='none',2200)}
+function fmtAt(ms){if(!ms)return '';const g=new Date(ms+10*3600e3);return `${g.getUTCMonth()+1}/${g.getUTCDate()} ${String(g.getUTCHours()).padStart(2,'0')}:${String(g.getUTCMinutes()).padStart(2,'0')}`}
+
+function packStats(){const all=S.prep.filter(p=>!isTodo(p.group));return {all,done:all.filter(p=>p.done)}}
+function prepStats(){const must=S.prep.filter(p=>isTodo(p.group));const done=must.filter(p=>p.done);const left=must.filter(p=>!p.done).sort((a,b)=>(a.due||'9')<(b.due||'9')?-1:1);return {must,done,left}}
+function spent(){let u=0,cash=0;const by={};for(const e of S.exp){u+=+e.usd||0;if(e.cash)cash+=+e.usd||0;by[e.cat]=(by[e.cat]||0)+(+e.usd||0)}return {u,cash,by}}
+function itemsFor(d){const day=DAYS.find(x=>x.d===d);if(!S.schedLoaded)return day?day.items.map((it,i)=>({...it,id:'seed'+i,day:d})):[];return S.sched.filter(x=>x.day===d).sort((a,b)=>(a.t||'')<(b.t||'')?-1:(a.t||'')>(b.t||'')?1:0)}
+function nowNext(){const g=guamNow();let day=DAYS.find(d=>d.d===g.date),time=g.time,preview=false;if(!day){if(store('guam-mode')!=='trip')return {};day=DAYS[2];time='09:30';preview=true}let now=null,next=null;for(const it of itemsFor(day.d)){if(it.t<=time)now=it;else if(!next)next=it}return {day,now,next,time,preview}}
+
+function topBar(title,right='',extra=''){return `<div class="top"><div class="bar"><button class="back" data-go="home" aria-label="처음으로">←</button><h1>${esc(title)}</h1>${right}</div>${extra}${S.status?`<p class="status">${esc(S.status)}</p>`:''}</div>`}
+const md=d=>`${+d.slice(5,7)}/${+d.slice(8)}`;
+
+const QD=[['memo','📝 메모'],['todo','✅ 할 일'],['pack','🧳 준비물'],['sched','📅 일정'],['exp','💵 지출'],['info','🌴 여행 정보']];
+const QPH={memo:'짧게 남기기 (예: 공항에서 유심 받기)',todo:'할 일 (예: 공항 주차 예약)',pack:'준비물 (예: 아쿠아슈즈)',sched:'일정 (예: 기념품 사기)',exp:'무엇에 썼나요? (예: 점심)',info:'적어 둘 정보 (예: 예약 번호 AB123)'};
+function qExtra(){const d=S.qDest||'memo';const sel=(id,opts,v)=>`<select id="${id}" style="margin-top:8px">${opts.map(([k,n])=>`<option value="${k}" ${k===v?'selected':''}>${n}</option>`).join('')}</select>`;
+ if(d==='todo')return sel('qGrp',TODO_G,'book');
+ if(d==='pack')return sel('qGrp',PACK_G,'packA');
+ if(d==='sched')return `<div class="row" style="gap:8px;margin-top:8px">${sel('qDay',DAYS.map(x=>[x.d,`${md(x.d)}(${x.w})`]),S.day||DAYS[0].d).replace('margin-top:8px','flex:1')}<input type="time" id="qT" style="flex:none;width:140px" aria-label="시간"></div>`;
+ if(d==='exp')return `<div class="row" style="gap:8px;margin-top:8px"><input type="number" id="qAmt" inputmode="decimal" step="0.01" min="0" placeholder="$ 금액" style="flex:1">${sel('qCat',CATS.map(c=>[c[0],c[1]+' '+c[0]]),'식비').replace('margin-top:8px','flex:1')}</div>`;
+ if(d==='info')return sel('qInfo',Object.entries(INFO).map(([k,v])=>[k,v.ic+' '+v.name]),'flight');
+ return '';}
+function home(){
+ const m=mode();const st=prepStats();const sp=spent();
+ let head='';
+ if(m==='prep'){
+  const pct=st.must.length?Math.round(st.done.length/st.must.length*100):0;
+  head=`<p class="hi">HAFA ADAI! 우리 가족 괌 여행</p>
+  <div class="row" style="justify-content:flex-start;gap:12px;align-items:flex-end"><p class="big">D-${Math.max(dday(),0)}</p><p class="sub">2/10(수) 19:55 김해 출발</p></div>
+  <div class="box"><div class="row"><b>꼭 할 일</b><b style="color:#7ff0dc">${st.must.length?`${st.must.length}개 중 ${st.done.length}개 끝`:'목록 준비 중'}</b></div>
+  <div class="meter"><i style="width:${pct}%"></i></div>
+  <p class="warn">${st.left.length?'남은 일: '+esc(st.left.slice(0,3).map(p=>p.title).join(', '))+(st.left.length>3?` 외 ${st.left.length-3}개`:''):st.must.length?'준비 끝! 떠나기만 하면 돼요':''}</p></div>`;
+ } else if(m==='trip'){
+  const n=nowNext();const di=n.day?DAYS.indexOf(n.day)+1:'';
+  head=`<p class="hi">${n.preview?'미리보기 · ':''}DAY ${di} · ${n.day?md(n.day.d)+'('+n.day.w+')':''} · 괌 ${n.time||''}</p>
+  <p style="font:400 26px/1.2 Jua,sans-serif;margin:6px 0 0;color:#fff">${n.day?esc(n.day.title):guamNow().date>'2027-02-15'?'수고했어요! 즐거운 여행이었어요':'오늘 일정 없음'}</p>${!n.day&&guamNow().date>'2027-02-15'?`<p class="sub">현지에서 쓴 돈 ${man(sp.u*S.set.rate)}</p>`:''}
+  ${n.now?`<div class="now"><small>지금 · ${esc(n.now.t)}</small><b>${esc(n.now.title)}</b>${n.now.sub?`<span>${esc(n.now.sub)}</span>`:''}</div>`:''}
+  ${n.next?`<p class="sub" style="margin-top:8px">다음 · ${esc(n.next.t)} ${esc(n.next.title)}</p>`:''}`;
+ } else {
+  head=`<p class="hi">SI YU'OS MA'ASE · 고마웠어, 괌</p><p style="font:400 30px/1.2 Jua,sans-serif;margin:6px 0 0;color:#fff">우리의 4박 6일</p>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px"><div class="box" style="margin:0"><small style="color:#9cc3ff">현지 지출</small><br><b style="font-size:20px">${man(sp.u*S.set.rate)}</b></div></div>`;
+ }
+ const pk=packStats();const T={prep:['tile','t-teal','✅','준비',st.must.length?`할 일 ${st.left.length} · 준비물 ${pk.all.length-pk.done.length} 남음`:'할 일 · 준비물'],sched:['tile','t-mango','📅','일정','날짜별로 짜기'],money:['tile','t-coral','💵','지출',`${man(sp.u*S.set.rate)} / ${man(S.set.budget)}`],info:['tile','t-hib','🌴','여행 정보','항공 · 숙소 · 투어 · 맛집']};
+ const order=m==='prep'?['prep','sched','money','info']:['sched','money','info','prep'];
+ const ms=[...S.memos].sort((a,b)=>(b.pinned?1:0)-(a.pinned?1:0)||(b.at||0)-(a.at||0)).slice(0,3);
+ return `<div class="hero" style="position:relative">${HERO}<button class="gear" data-act="settings" aria-label="화면 모드와 환율">⚙️</button></div><div class="top" style="padding-top:12px">${head}${S.status?`<p class="status">${esc(S.status)}</p>`:''}</div>
+ <div class="tiles four">${order.map(k=>{const t=T[k];return `<button class="${t[0]} ${t[1]}" data-go="${k==='sched'?'schedule':k}"><span class="ic" aria-hidden="true">${t[2]}</span><div><b>${t[3]}</b><span>${esc(t[4])}</span></div></button>`}).join('')}</div>
+ <div class="pane" style="padding-top:0"><div class="card"><div class="row" style="align-items:center"><h3 style="margin:0">⚡ 빠른 입력</h3><button class="btn ghost" data-go="memo">메모 ${S.memos.length}개 ›</button></div>
+ <input type="text" id="qIn" maxlength="120" placeholder="${QPH[S.qDest||'memo']}" style="margin-top:10px">
+ <div class="cats" style="margin:8px 0 0">${QD.map(([k,n])=>`<button class="cat ${ (S.qDest||'memo')===k?'on':''}" data-qd="${k}">${n}</button>`).join('')}</div>
+ ${qExtra()}
+ <p id="qErr" style="color:#c00018;font-size:14px;margin:6px 0 0;display:none"></p>
+ <button class="btn red wide" data-act="qAdd" style="margin-top:10px">${QD.find(x=>x[0]===(S.qDest||'memo'))[1]}에 넣기</button>
+ ${ms.map(m=>`<div class="mini">${m.pinned?'📌':'·'}<p style="${m.done?'text-decoration:line-through;opacity:.6':''}">${esc(m.text)}</p><span class="muted" style="font-size:12px;white-space:nowrap">${esc(who(m.by))}</span></div>`).join('')}</div>
+ <p class="note" style="text-align:center">시간은 모두 괌 시간 기준이에요 (한국 +1시간)</p></div>`;
+}
+
+const sform=it=>`<div class="card" id="sform"><h3>${it.id?'일정 고치기':'＋ 새 일정'}</h3>
+ <div class="row" style="gap:8px"><input type="time" id="sT" value="${esc(it.t||'')}" style="flex:none;width:150px" aria-label="시간"><input type="text" id="sTitle" maxlength="40" placeholder="할 일" value="${esc(it.title||'')}"></div>
+ <input type="text" id="sSub" maxlength="60" placeholder="메모 (선택)" value="${esc(it.sub||'')}" style="margin-top:8px">
+ <input type="text" id="sMap" maxlength="80" placeholder="구글 지도에서 찾을 장소 (선택)" value="${esc(it.map||'')}" style="margin-top:8px">
+ <label style="display:flex;align-items:center;gap:8px;margin-top:8px;min-height:40px"><input type="checkbox" id="sKid" ${it.kid?'checked':''} style="width:22px;height:22px"> 아이 일정 (보라색으로 표시)</label>
+ <p id="sErr" style="color:#c00018;font-size:14px;margin:4px 0;display:none">시간과 할 일을 넣어 주세요</p>
+ <div class="row" style="gap:8px;margin-top:8px"><button class="btn ghost" data-act="sCancel">취소</button>${it.id?`<button class="btn ghost" data-act="sDel" data-id="${esc(it.id)}">지우기</button>`:''}<button class="btn red" data-act="sSave" data-id="${esc(it.id||'')}" style="flex:1;justify-content:center">저장</button></div></div>`;
+function schedule(){
+ const g=guamNow();if(!S.day)S.day=(DAYS.find(d=>d.d===g.date)||DAYS[0]).d;
+ const day=DAYS.find(d=>d.d===S.day);const nn=nowNext();const items=itemsFor(day.d);
+ const chips=DAYS.map(d=>`<button class="day ${d.d===S.day?'on':''}" data-day="${d.d}"><small>${d.w}</small><b>${+d.d.slice(8)}</b></button>`).join('');
+ const rows=items.map(it=>{if(S.sedit===it.id)return sform(it);const live=nn.day&&nn.day.d===day.d&&nn.now&&nn.now.id===it.id;
+  return `<div class="tl"><div class="tm">${esc(it.t)}</div><div class="ev ${live?'live':it.kid?'kid':''}">${live?'<small style="font-weight:700">지금 진행 중</small>':''}<b>${esc(it.title)}</b>${it.sub?`<p>${esc(it.sub)}</p>`:''}
+  <div class="acts">${it.map?`<a class="btn ${live?'':'ghost'}" href="${gmap(it.map)}" target="_blank" rel="noopener">📍 구글 지도</a>`:''}${S.schedLoaded?`<button class="btn ghost edit" data-sedit="${esc(it.id)}">✏️ 고치기</button>`:''}</div></div></div>`}).join('');
+ return `<div class="top"><div class="bar"><button class="back" data-go="home" aria-label="처음으로">←</button><h1>일정</h1><span class="chip" style="cursor:default">괌 ${g.time}</span></div>
+ <div class="days">${chips}</div><p class="dtitle">DAY ${DAYS.indexOf(day)+1} · ${esc(day.title)}</p></div>
+ <div class="pane">${rows||'<div class="empty">이날은 아직 일정이 없어요</div>'}
+ ${S.sedit==='new'?sform({}):S.schedLoaded?`<button class="btn wide" data-act="sNew" style="margin-bottom:12px">＋ 이날 일정 추가</button>`:'<p class="note" style="text-align:center">일정을 불러오면 고칠 수 있어요</p>'}
+ <div class="card"><h3>📆 큰 일정 알림</h3><p class="muted" style="margin:0">출발, 투어, 디너 알림은 아이폰 캘린더의 "괌 여행" 공유 캘린더에 있어요.</p></div></div>`;
+}
+
+const IF={
+ flight:{type:'one',fields:[['air','항공사','예: 진에어'],['code','예약 번호','예: AB1234'],['go','가는 편','예: 2/10 19:55 김해 → 00:55 괌'],['back','오는 편','예: 2/15 02:50 괌 → 06:40 김해'],['seat','좌석','예: 23A·B·C'],['bag','수하물','예: 1인 23kg × 2개']]},
+ hotel:{type:'one',fields:[['name','숙소 이름','예: 두짓비치 리조트'],['code','예약 번호',''],['in','체크인','예: 2/10'],['out','체크아웃','예: 2/15'],['cancel','무료 취소 마감','예: 2/7'],['tel','전화',''],['place','지도 검색어','예: Dusit Beach Resort Guam']]},
+ tour:{type:'list',unit:'투어',fields:[['name','투어 이름','예: 밸리 오브 라떼'],['when','날짜 · 시간','예: 2/12 09:00'],['code','예약 번호',''],['price','요금','예: 성인 $118'],['place','지도 검색어','예: Valley of the Latte Guam']]},
+ food:{type:'list',unit:'가게',fields:[['name','가게 이름','예: 타시 그릴'],['what','먹을 것','예: 선셋 디너'],['when','예약 · 날짜','예: 2/13 18:00'],['place','지도 검색어','예: Tasi Grill Guam']]},
+ kid:{type:'one',fields:[['nap','낮잠 시간','예: 13:30~15:30'],['hospital','가까운 병원',''],['sos','응급 연락처','예: 911'],['care','주의할 점','']]}
+};
+const fform=(fs,v,del)=>`<div id="iform">${fs.map(([key,lab,ph])=>`<label class="muted" style="display:block;margin:8px 0 4px">${lab}</label><input type="text" id="f_${key}" maxlength="80" placeholder="${esc(ph)}" value="${esc((v||{})[key]||'')}">`).join('')}
+ <div class="row" style="gap:8px;margin-top:12px"><button class="btn ghost" data-act="iCancel">취소</button>${del?`<button class="btn ghost" data-act="iDel">지우기</button>`:''}<button class="btn red" data-act="iSave" style="flex:1;justify-content:center">저장</button></div></div>`;
+const fview=(fs,v)=>{const rows=fs.filter(([key])=>(v||{})[key]&&key!=='place');const pl=(v||{}).place;
+ return `${rows.length?`<dl class="kv">${rows.map(([key,lab])=>`<dt>${lab}</dt><dd>${esc(v[key])}</dd>`).join('')}</dl>`:'<p class="muted" style="margin:0">아직 입력한 정보가 없어요</p>'}${pl?`<a class="btn ghost" href="${gmap(pl)}" target="_blank" rel="noopener" style="margin-top:10px">📍 구글 지도</a>`:''}`};
+function info(k){const I=INFO[k];const F=IF[k];const D=(S.infoDocs||{})[k]||{};const txt=D.text;
+ let body;
+ if(F.type==='one'){body=`<div class="card"><div class="row" style="align-items:center;margin-bottom:8px"><h3 style="margin:0">${I.ic} ${esc(I.name)} 정보</h3>${S.iedit==='one'&&S.ikey===k?'':`<button class="btn ghost" data-act="iEdit" data-i="one" data-k="${k}">✏️ 입력</button>`}</div>${S.iedit==='one'&&S.ikey===k?fform(F.fields,D.fields,false):fview(F.fields,D.fields)}</div>`}
+ else{const items=D.items||[];
+  body=items.map((it,i)=>`<div class="card">${S.iedit===String(i)?`<h3>${esc(F.unit)} 고치기</h3>`+fform(F.fields,it,true):`<div class="row" style="align-items:center;margin-bottom:8px"><h3 style="margin:0">${esc(it.name||F.unit)}</h3><button class="btn ghost" data-act="iEdit" data-i="${i}" data-k="${k}">✏️ 고치기</button></div>${fview(F.fields.filter(f=>f[0]!=='name'),it)}`}</div>`).join('')
+  +(S.iedit==='new'?`<div class="card"><h3>＋ 새 ${esc(F.unit)}</h3>${fform(F.fields,{},false)}</div>`:`<button class="btn wide" data-act="iEdit" data-i="new" data-k="${k}" style="margin-bottom:12px">＋ ${esc(F.unit)} 추가</button>`)}
+ return `<div class="ihead ${I.cls}"><div class="bar"><button class="back" data-go="home" aria-label="처음으로" style="background:rgba(10,42,87,.85)">←</button><h1>🌴 여행 정보</h1></div><div class="itabs">${['flight','hotel','tour','food','kid'].map(x=>`<button class="itab ${x===k?'on':''}" data-itab="${x}">${INFO[x].ic} ${INFO[x].name}</button>`).join('')}</div></div>
+ <div class="pane">${body}
+ <div class="card"><h3>📝 메모</h3><textarea id="infoNote" rows="6" placeholder="${esc(I.name)} 관련 메모" style="line-height:1.6">${esc(txt==null?'':txt)}</textarea><button class="btn wide" data-act="saveInfo" data-k="${k}" style="margin-top:8px">메모 저장</button><p class="note">아내와 같이 보는 칸이에요</p></div></div>`;
+}
+
+const tel=n=>'tel:'+String(n).replace(/[^0-9+]/g,'');
+const SOSF=[['hotel','숙소 전화',''],['ins','여행자보험 긴급 번호',''],['car','렌터카 회사 번호',''],['kidw','아이 몸무게',''],['kida','아이 알레르기 · 복용 약',''],['blood','기타 의료 메모','']];
+function sos(){const D=(S.infoDocs||{}).sos||{};const v=D.fields||{};const H=((S.infoDocs||{}).hotel||{}).fields||{};
+ const hotelTel=v.hotel||H.tel||'';
+ const c=(name,sub,num,mapq)=>`<div class="call"><div style="flex:1"><b>${esc(name)}</b><small>${esc(sub)}</small>${mapq?`<br><a href="${gmap(mapq)}" target="_blank" rel="noopener" style="font-size:13px">📍 지도</a>`:''}</div><a class="ph" href="${tel(num)}">📞 ${esc(num)}</a></div>`;
+ const ours=SOSF.filter(([k])=>k!=='hotel').map(([k,l])=>v[k]?`<dt>${l}</dt><dd>${/^[+0-9() -]{6,}$/.test(v[k])?`<a href="${tel(v[k])}">${esc(v[k])}</a>`:esc(v[k])}</dd>`:'').join('');
+ return `<div class="top" style="background:#b0071d"><div class="bar"><button class="back" data-go="home" aria-label="처음으로" style="background:#7d0014">←</button><h1>🚨 긴급</h1></div><p class="sub" style="color:#ffd9de;margin-top:6px">누르면 바로 전화가 걸려요</p></div>
+ <div class="pane">
+ <a class="big911" href="tel:911">📞 911<small>경찰 · 구급차 · 소방 (괌)</small></a>
+ <p class="grp">🏥 병원 (응급실 24시간)</p>
+ ${c('괌 메모리얼 병원 (GMH)','탐무닝 · 투몬에서 가까운 공립 병원','+1-671-647-2330','Guam Memorial Hospital')}
+ ${c('괌 리저널 메디컬 시티 (GRMC)','데데도 · 사립 종합병원','+1-671-645-5500','Guam Regional Medical City')}
+ <p class="grp">🇰🇷 한국 영사 도움</p>
+ ${c('주하갓냐 출장소','근무시간 · 탐무닝','+1-671-647-6488','153 Zoilo St Tamuning Guam')}
+ ${c('출장소 근무시간 외 긴급','한국인 사건 사고 전용','+1-671-688-5886')}
+ ${c('영사안전콜센터','24시간 · 한국어','+82-2-3210-0404')}
+ <p class="grp">🧳 우리 연락처</p>
+ ${hotelTel?c(H.name||'숙소','숙소 프런트',hotelTel):''}
+ <div class="card">${ours?`<dl class="kv">${ours}</dl>`:'<p class="muted" style="margin:0">보험 긴급 번호, 렌터카 번호, 아이 몸무게 등을 넣어 두세요</p>'}
+ ${S.iedit==='one'&&S.ikey==='sos'?fform(SOSF,v,false):`<button class="btn ghost" data-act="iEdit" data-i="one" data-k="sos" style="margin-top:10px">✏️ 입력</button>`}</div>
+ <p class="grp">🗣️ 보여 주는 영어</p>
+ ${[['Please call an ambulance.','구급차를 불러 주세요'],['My child is 2 years old and has a high fever.','2살 아이가 열이 많이 나요'],['Where is the nearest hospital?','가장 가까운 병원이 어디예요?'],['I lost my passport.','여권을 잃어버렸어요'],['I am Korean. Please help me.','한국 사람이에요. 도와주세요']].map(([e,k])=>`<div class="phrase"><b>${e}</b><span>${k}</span></div>`).join('')}
+ <details class="tip" style="margin-top:12px"><summary style="cursor:pointer;font-weight:700">🛂 여권을 잃어버렸을 때</summary><p style="margin:8px 0 0">1. 가까운 경찰서에서 분실 신고를 하고 확인서를 받아요<br>2. 주하갓냐 출장소에 연락해 귀국용 서류를 신청해요<br>3. 여권 사본, 사진, 항공권을 챙겨 가요</p></details>
+ <p class="note">번호는 2026년 12월 기준 공식 안내를 확인한 것이에요.</p></div>`;
+}
+
+function prep(){
+ const tab=S.prepTab||'todo';const st=prepStats();const ps=packStats();
+ const [tot,dn]=tab==='todo'?[st.must.length,st.done.length]:[ps.all.length,ps.done.length];const pct=tot?Math.round(dn/tot*100):0;const urgent=st.left[0];
+ const due=p=>{if(!p.due||p.done)return '';const days=Math.round((Date.parse(p.due)-Date.parse(guamNow().date))/864e5);return `<span class="due ${days>30?'ok':''}">${md(p.due)}</span>`};
+ const row=p=>`<div class="chk ${p.done?'done':''}"><button class="box2" data-check="${esc(p.id)}" aria-label="${esc(p.title)} 체크">${p.done?'✓':''}</button><div style="flex:1"><div class="row" style="align-items:center"><button class="ct" data-det="${esc(p.id)}">${esc(p.title)}</button>${due(p)}${p.done&&p.doneBy?`<span class="who">${esc(who(p.doneBy))}</span>`:''}</div>${S.open[p.id]?`<div class="det">${esc(p.detail||'메모 없음')}${p.phone?`\n📞 ${esc(p.phone)}`:''}</div><button class="btn ghost" data-pdel="${esc(p.id)}" style="margin:6px 0 0 40px;min-height:34px;font-size:13px">🗑️ 지우기</button>`:''}</div></div>`;
+ const groups=tab==='todo'?TODO_G:PACK_G;
+ const grp=([g,name])=>{const items=S.prep.filter(p=>p.group===g).sort((a,b)=>(a.order||0)-(b.order||0));const d=items.filter(p=>p.done).length;
+  return `<p class="grp">${name} <span class="muted" style="font-family:'Noto Sans KR'">${d}/${items.length}</span></p><div class="card">${items.length?items.map(row).join(''):'<p class="muted" style="margin:0">아직 항목이 없어요</p>'}</div>`};
+ const tabs=`<div class="itabs" style="margin-top:12px"><button class="itab ${tab==='todo'?'on':''}" data-ptab="todo">✅ 할 일 ${st.done.length}/${st.must.length}</button><button class="itab ${tab==='pack'?'on':''}" data-ptab="pack">🧳 준비물 ${ps.done.length}/${ps.all.length}</button></div>`;
+ return topBar('준비',`<span class="chip" style="cursor:default">D-${Math.max(dday(),0)}</span>`,`${tabs}<div class="meter"><i style="width:${pct}%"></i></div>${tab==='todo'&&urgent?`<p class="warn">⏰ 가장 급한 일: ${esc(urgent.title)}${urgent.due?' ('+md(urgent.due)+')':''}</p>`:''}`)+
+ `<div class="pane">${S.prep.length?groups.map(grp).join(''):'<div class="empty">목록을 불러오는 중이에요</div>'}
+ <div class="card"><h3>➕ ${tab==='todo'?'할 일':'준비물'} 추가</h3><input type="text" id="newPrep" maxlength="40" placeholder="${tab==='todo'?'예: 유심 사기':'예: 아쿠아슈즈'}"><select id="newPrepG" style="margin-top:8px">${groups.map(([g,n])=>`<option value="${g}">${n}</option>`).join('')}</select><button class="btn wide" data-act="addPrep" style="margin-top:8px">추가</button></div></div>`;
+}
+
+function money(){
+ const sp=spent();const r=S.set.rate;const k=sp.u*r;const pct=Math.min(100,Math.round(k/S.set.budget*100));
+ const bars=CATS.map(([c,ic,bg])=>{const v=sp.by[c]||0;const w=sp.u?Math.round(v/sp.u*100):0;return `<div class="row"><span>${ic} ${c}</span><span>${usd(v)}</span></div><div class="meter"><i style="width:${w}%;background:${bg}"></i></div>`}).join('');
+ const list=[...S.exp].sort((a,b)=>(b.at||0)-(a.at||0)).slice(0,30).map(e=>{const c=CATS.find(x=>x[0]===e.cat)||CATS[5];return `<div class="it"><div class="dot" style="background:${c[2]};color:${c[3]}">${c[1]}</div><div style="flex:1"><b style="font-size:15px">${esc(e.memo||e.cat)}</b>${e.cash?' <span class="due ok">현금</span>':''}<div class="muted" style="font-size:12px">${fmtAt(e.at)} · ${esc(who(e.by))}</div></div><div style="text-align:right"><b>${usd(+e.usd||0)}</b><div class="muted" style="font-size:12px">${won((+e.usd||0)*r)}</div></div><button class="ib" data-delexp="${esc(e.id)}" aria-label="삭제">🗑️</button></div>`}).join('');
+ return `<div class="top"><div class="bar"><button class="back" data-go="home" aria-label="처음으로">←</button><h1>지출</h1><button class="chip" data-act="rate">$1 = ${r.toLocaleString('ko-KR')}원 ✎</button></div>
+ <p class="sub" style="margin-top:10px">현지에서 쓴 돈 (항공·호텔 제외)</p><div class="row" style="justify-content:flex-start;gap:10px"><span class="money">${usd(sp.u)}</span><span class="sub">${man(k)}</span></div>
+ <div class="meter"><i style="width:${pct}%;background:var(--mango)"></i></div><div class="row" style="font-size:14px"><span>현지 예산 ${man(S.set.budget)}의 ${pct}%</span><span style="color:#7ff0dc">${man(Math.max(0,S.set.budget-k))} 남음</span></div>
+ ${sp.cash?`<p class="sub">💵 현금으로 쓴 돈 ${usd(sp.cash)}</p>`:''}${S.status?`<p class="status">${esc(S.status)}</p>`:''}</div>
+ <div class="pane"><div class="card"><h3>➕ 빠른 입력</h3>
+ <div class="row" style="align-items:center"><input type="number" id="amt" inputmode="decimal" step="0.01" min="0" placeholder="$ 금액" style="font-size:22px;font-weight:700"><span class="muted" id="amtK" style="white-space:nowrap">0원</span></div>
+ <div class="cats">${CATS.map(([c,ic])=>`<button class="cat ${S.cat===c?'on':''}" data-cat="${c}">${ic} ${c}</button>`).join('')}</div>
+ <input type="text" id="expMemo" maxlength="30" placeholder="무엇에 썼나요? (선택)">
+ <label style="display:flex;align-items:center;gap:10px;margin:10px 0;font-weight:500;min-height:44px"><input type="checkbox" id="cash" ${S.cash?'checked':''} style="width:24px;height:24px"> 현금으로 냈어요</label>
+ <p id="expErr" style="color:#c00018;font-size:14px;margin:0 0 6px;display:none">금액을 먼저 입력해 주세요</p>
+ <button class="btn red wide" data-act="addExp">기록하기</button></div>
+ <div class="card bars"><h3>분류별</h3>${sp.u?bars:'<p class="muted" style="margin:0">아직 기록이 없어요</p>'}</div>
+ <div class="card"><h3>예산 계획 (총 610만 원)</h3><dl class="kv"><dt>항공</dt><dd>140만 원</dd><dt>숙소</dt><dd>220만 원</dd><dt>렌터카</dt><dd>45만 원</dd><dt>식비</dt><dd>95만 원</dd><dt>투어 · ESTA</dt><dd>52만 원</dd><dt>보험 · 쇼핑 · 기타</dt><dd>60만 원</dd></dl></div>
+ <div class="card list"><h3>최근 기록</h3>${list||'<p class="muted" style="margin:0">첫 지출을 기록해 보세요</p>'}</div></div>`;
+}
+
+function memo(){
+ const ms=[...S.memos].sort((a,b)=>(b.pinned?1:0)-(a.pinned?1:0)||(b.at||0)-(a.at||0));
+ return topBar('메모')+`<div class="pane"><div class="card"><div class="row" style="gap:8px"><input type="text" id="memoIn" maxlength="120" placeholder="짧게 남기기 (예: 기저귀 사기)"><button class="btn red" data-act="addMemo" style="min-height:46px;white-space:nowrap;flex:none">남기기</button></div>
+ <label style="display:flex;align-items:center;gap:8px;margin-top:8px;min-height:40px"><input type="checkbox" id="memoTodo" style="width:22px;height:22px"> 할 일로 남기기 (체크 가능)</label></div>
+ ${ms.length?ms.map(m=>`<div class="memo ${m.pinned?'pin':''}">${m.check?`<button class="box2" data-mdone="${esc(m.id)}" style="${m.done?'background:var(--teal);border-color:var(--teal)':''}" aria-label="완료">${m.done?'✓':''}</button>`:''}<div style="flex:1"><p style="${m.done?'text-decoration:line-through;opacity:.7':''}">${esc(m.text)}</p><div class="meta">${esc(who(m.by))} · ${fmtAt(m.at)}</div></div><button class="ib" data-pin="${esc(m.id)}" aria-label="고정">${m.pinned?'📌':'📍'}</button><button class="ib" data-delmemo="${esc(m.id)}" aria-label="삭제">🗑️</button></div>`).join(''):'<div class="empty">아직 메모가 없어요. 첫 메모를 남겨 보세요.</div>'}</div>`;
+}
+
+function render(){
+ const v=(location.hash||'#home').slice(1);const app=$('#app');let h;
+ if(v==='sos')h=sos();else if(v==='schedule')h=schedule();else if(v==='info')h=info(S.infoTab||'flight');else if(INFO[v]){S.infoTab=v;h=info(v)}else if(v==='prep')h=prep();else if(v==='money')h=money();else if(v==='memo')h=memo();else h=home();
+ const keep={};for(const id of ['amt','expMemo','memoIn','newPrep','infoNote','qIn','qAmt','qT']){const el=document.getElementById(id);if(el&&el.value)keep[id]=el.value}
+ const sk={};if(S.sedit&&S.sedit===S._se)for(const id of ['sT','sTitle','sSub','sMap','sKid']){const el=document.getElementById(id);if(el)sk[id]=id==='sKid'?el.checked:el.value}S._se=S.sedit;
+ const ik={};if(S.iedit&&S.iedit===S._ie&&(S.infoTab||'')===S._it)for(const el of document.querySelectorAll('#iform input'))ik[el.id]=el.value;S._ie=S.iedit;S._it=S.infoTab||'';
+ const focus=document.activeElement&&document.activeElement.id;
+ app.innerHTML=h;
+ for(const id in keep){const el=document.getElementById(id);if(el&&!el.value)el.value=keep[id]}
+ for(const id in sk){const el=document.getElementById(id);if(el){if(id==='sKid')el.checked=sk[id];else el.value=sk[id]}}
+ if(focus){const el=document.getElementById(focus);if(el&&el.focus)el.focus()}
+ for(const id in ik){const el=document.getElementById(id);if(el)el.value=ik[id]}
+ const a=$('#amt');if(a){const up=()=>{$('#amtK').textContent=won((+a.value||0)*S.set.rate)};a.oninput=()=>{up();$('#expErr').style.display='none'};up()}
+ }
+
+async function write(fn,ok){if(!S.db){toast('저장 공간에 연결되지 않았어요');return false}if(!S.me){toast('먼저 남편/아내를 골라 주세요');render();return false}try{await fn();if(ok)toast(ok);return true}catch(e){toast(!S.me?'먼저 남편/아내를 골라 주세요':e&&e.code==='permission-denied'?'가족 암호가 맞지 않아요':e&&e.code==='quota_exceeded'?'저장 공간이 가득 찼어요':'저장하지 못했어요. 다시 시도해 주세요');return false}}
+
+function settings(){const m=store('guam-mode')||'auto';$('#sheetIn').innerHTML=`<h3 style="font:400 22px Jua,sans-serif;margin:0;color:var(--navy)">화면 모드</h3><p class="muted" style="margin:4px 0 0">보통은 "자동"이에요. 날짜에 맞춰 준비 → 여행(2/10부터)으로 바뀌어요. 미리 보고 싶을 때만 바꿔 보세요.</p>
+ <div class="seg">${[['auto','자동'],['prep','준비'],['trip','여행']].map(([k,n])=>`<button class="${m===k?'on':''}" data-mode="${k}">${n}</button>`).join('')}</div>
+ <h3 style="font:400 22px Jua,sans-serif;margin:14px 0 0;color:var(--navy)">환율</h3><div class="row" style="gap:8px;margin-top:8px"><span style="white-space:nowrap;font-weight:700">$1 =</span><input type="number" id="rateIn" value="${S.set.rate}" min="500" max="3000" step="1"><span>원</span></div><p id="rateErr" style="color:#c00018;font-size:14px;margin:6px 0 0;display:none">500~3000 사이 숫자를 넣어 주세요</p>
+ <div class="row" style="margin-top:14px;gap:8px"><button class="btn ghost" data-act="close" style="flex:1;justify-content:center">닫기</button><button class="btn red" data-act="saveRate" style="flex:1;justify-content:center">환율 저장</button></div>`;$('#sheet').classList.add('open')}
+
+document.addEventListener('click',async ev=>{
+ const t=ev.target.closest('button,[data-go],label.drop');if(!t)return;const d=t.dataset;
+ if(t.id==='sheet'){return}
+ if(d.go){location.hash=d.go==='home'?'':d.go;if(d.go==='home')render();window.scrollTo(0,0);return}
+ if(d.day){S.day=d.day;render();return}
+ if(d.tog){S.open[d.tog]=!S.open[d.tog];render();return}
+ if(d.det){S.open[d.det]=!S.open[d.det];render();return}
+ if(d.cat){S.cat=d.cat;render();return}
+ if(d.mode){store('guam-mode',d.mode);settings();render();return}
+ if(d.itab){S.iedit=null;S.infoTab=d.itab;render();window.scrollTo(0,0);return}
+ if(d.sedit){S.sedit=d.sedit;render();const f=$('#sform');if(f)f.scrollIntoView({block:'center'});return}
+ if(d.ptab){S.prepTab=d.ptab;render();return}
+ if(d.qd){S.qDest=d.qd;render();const q=$('#qIn');if(q)q.focus();return}
+ if(d.pdel){if(!t.dataset.sure){t.dataset.sure='1';t.textContent='정말 지울까요?';setTimeout(()=>{t.dataset.sure='';t.textContent='🗑️ 지우기'},3000);return}await write(()=>S.db.doc('prep/'+d.pdel).delete(),'지웠어요');return}
+ if(d.check){const p=S.prep.find(x=>x.id===d.check);if(!p)return;const nd=!p.done;await write(()=>S.db.doc('prep/'+p.id).update({done:nd,doneBy:nd?S.me:null,doneAt:nd?Date.now():null}));return}
+ if(d.delexp){await write(()=>S.db.doc('expenses/'+d.delexp).delete(),'지웠어요');return}
+ if(d.delmemo){await write(()=>S.db.doc('memos/'+d.delmemo).delete(),'지웠어요');return}
+ if(d.pin){const m=S.memos.find(x=>x.id===d.pin);if(m)await write(()=>S.db.doc('memos/'+m.id).update({pinned:!m.pinned}));return}
+ if(d.mdone){const m=S.memos.find(x=>x.id===d.mdone);if(m)await write(()=>S.db.doc('memos/'+m.id).update({done:!m.done}));return}
+ const act=d.act;if(!act)return;
+ if(act==='settings')return settings();
+ if(act==='iEdit'){S.iedit=d.i;S.ikey=d.k||S.infoTab||'flight';render();const f=$('#iform');if(f){f.scrollIntoView({block:'center'});const i=f.querySelector('input');if(i)i.focus()}return}
+ if(act==='iCancel'){S.iedit=null;render();return}
+ if(act==='iSave'||act==='iDel'){const k=S.ikey||S.infoTab||'flight';const F=k==='sos'?{type:'one',fields:SOSF}:IF[k];const D=(S.infoDocs||{})[k];const vals={};for(const [key] of F.fields)vals[key]=($('#f_'+key)||{}).value?.trim()||'';
+  if(act==='iDel'&&!t.dataset.sure){t.dataset.sure='1';t.textContent='정말 지울까요?';setTimeout(()=>{t.dataset.sure='';t.textContent='지우기'},3000);return}
+  let patch;if(F.type==='one')patch={fields:vals};else{const items=[...((D&&D.items)||[])];if(S.iedit==='new'){if(!vals.name){toast(F.unit+' 이름을 적어 주세요');return}items.push(vals)}else{const i=+S.iedit;if(act==='iDel')items.splice(i,1);else items[i]=vals}patch={items}}
+  patch.by=S.me;patch.at=Date.now();
+  if(await write(()=>D?S.db.doc('info/'+k).update(patch):S.db.doc('info/'+k).set({text:'',...patch}),act==='iDel'?'지웠어요':'저장했어요')){S.iedit=null;render()}return}
+ if(act==='qAdd'){const dst=S.qDest||'memo';const txt=$('#qIn').value.trim();const err=m=>{const e=$('#qErr');e.textContent=m;e.style.display='block'};
+  if(!txt&&dst!=='exp'){err('내용을 먼저 적어 주세요');$('#qIn').focus();return}
+  const now=Date.now();let fn,ok;
+  if(dst==='memo'){fn=()=>S.db.collection('memos').add({text:txt,pinned:false,check:false,done:false,by:S.me,at:now});ok='메모에 넣었어요'}
+  else if(dst==='todo'||dst==='pack'){const g=$('#qGrp').value;fn=()=>S.db.collection('prep').add({title:txt,group:g,done:false,order:now,detail:'',by:S.me});ok=(dst==='todo'?'할 일':'준비물')+'에 넣었어요'}
+  else if(dst==='sched'){const tm=$('#qT').value;if(!tm){err('시간을 골라 주세요');return}const dy=$('#qDay').value;fn=()=>S.db.collection('sched').add({day:dy,t:tm,title:txt,sub:'',map:'',kid:false,by:S.me,at:now});ok=`${md(dy)} 일정에 넣었어요`}
+  else if(dst==='exp'){const v=+$('#qAmt').value;if(!(v>0)){err('금액을 넣어 주세요');return}fn=()=>S.db.collection('expenses').add({usd:Math.round(v*100)/100,cat:$('#qCat').value,cash:false,memo:txt,by:S.me,at:now});ok='지출에 넣었어요'}
+  else if(dst==='info'){const k=$('#qInfo').value;const old=(S.infoNotes||{})[k]||'';const D=(S.infoDocs||{})[k];const nt=(old?old+'\n':'')+txt;fn=()=>D?S.db.doc('info/'+k).update({text:nt,by:S.me,at:now}):S.db.doc('info/'+k).set({text:nt,by:S.me,at:now});ok=INFO[k].name+' 정보에 넣었어요'}
+  if(await write(fn,ok)){for(const id of ['qIn','qAmt','qT']){const el=$('#'+id);if(el)el.value=''}render()}return}
+ if(act==='sNew'){S.sedit='new';render();const f=$('#sform');if(f){f.scrollIntoView({block:'center'});$('#sT').focus()}return}
+ if(act==='sCancel'){S.sedit=null;render();return}
+ if(act==='sSave'){const t=$('#sT').value,title=$('#sTitle').value.trim();if(!t||!title){$('#sErr').style.display='block';return}
+  const data={day:S.day,t,title,sub:$('#sSub').value.trim(),map:$('#sMap').value.trim(),kid:$('#sKid').checked,by:S.me,at:Date.now()};const id=d.id;
+  if(await write(()=>id?S.db.doc('sched/'+id).set(data):S.db.collection('sched').add(data),'일정을 저장했어요')){S.sedit=null;render()}return}
+ if(act==='sDel'){if(!t.dataset.sure){t.dataset.sure='1';t.textContent='정말 지울까요?';setTimeout(()=>{t.dataset.sure='';t.textContent='지우기'},3000);return}
+  if(await write(()=>S.db.doc('sched/'+d.id).delete(),'지웠어요')){S.sedit=null;render()}return}
+ if(act==='close'){$('#sheet').classList.remove('open');return}
+ if(act==='rate')return settings();
+ if(act==='saveRate'){const v=Math.round(+$('#rateIn').value);if(!(v>=500&&v<=3000)){$('#rateErr').style.display='block';return}if(v!==S.set.rate){if(await write(()=>S.db.doc('settings/main').set({...S.set,rate:v}),'환율을 바꿨어요'))$('#sheet').classList.remove('open')}else $('#sheet').classList.remove('open');return}
+ if(act==='addExp'){const v=+$('#amt').value;if(!(v>0)){$('#expErr').style.display='block';$('#amt').focus();return}const memoTxt=$('#expMemo').value.trim();const cash=$('#cash').checked;
+  if(await write(()=>S.db.collection('expenses').add({usd:Math.round(v*100)/100,cat:S.cat,cash,memo:memoTxt,by:S.me,at:Date.now()}),'기록했어요')){$('#amt').value='';$('#expMemo').value='';$('#cash').checked=false;S.cash=false;render()}return}
+ if(act==='addMemo'){const v=$('#memoIn').value.trim();if(!v){$('#memoIn').focus();toast('메모를 먼저 적어 주세요');return}const todo=$('#memoTodo')?$('#memoTodo').checked:false;if(await write(()=>S.db.collection('memos').add({text:v,pinned:false,check:todo,done:false,by:S.me,at:Date.now()}),'남겼어요')){$('#memoIn').value='';render()}return}
+ if(act==='addPrep'){const v=$('#newPrep').value.trim();if(!v){$('#newPrep').focus();toast('할 일을 먼저 적어 주세요');return}const g=$('#newPrepG').value;if(await write(()=>S.db.collection('prep').add({title:v,group:g,done:false,order:Date.now(),detail:'',by:S.me}),'추가했어요')){$('#newPrep').value='';render()}return}
+ if(act==='saveInfo'){const k=d.k;const v=$('#infoNote').value;const D=(S.infoDocs||{})[k];await write(()=>D?S.db.doc('info/'+k).update({text:v,by:S.me,at:Date.now()}):S.db.doc('info/'+k).set({text:v,by:S.me,at:Date.now()}),'저장했어요');return}
+});
+$('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet')$('#sheet').classList.remove('open')});
+addEventListener('hashchange',()=>{render();window.scrollTo(0,0)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#sheet').classList.remove('open')});
+setInterval(()=>{const v=(location.hash||'#home').slice(1);const busy=document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);if(!busy&&(v==='home'||v==='schedule'||v===''))render()},60000);
+
+render();
+
+const SEED=[
+ ['b1','book',1,'진에어 3인 왕복','2026-12-20','12/16~19 무렵 진에어 특가를 기다렸다가 예약.\n특가가 없으면 투어비스 3만 원 쿠폰(12/31까지).\n세 자리 나란히 지정, 아이는 창가.'],
+ ['b2','book',2,'숙소 정하고 예약 (후보: 두짓비치)','2026-12-15','2/10~2/15, 오션뷰, 무료 취소 요금(2/7까지).\n두짓 골드 회원가와 비교.\n요청 사항: 2/11 새벽 2시 도착, 침대 가드.'],
+ ['b3','book',3,'투어 정하고 예약 (후보: 밸리 오브 라떼)','2027-01-15','2/12(금) 09:00, 약 4시간, 점심 포함.\n성인 $118, 아이 요금 확인.'],
+ ['b4','book',4,'렌터카 + 아이 카시트','2027-01-15','2/12~2/14 사흘. 카시트 꼭 함께 예약.\n한국 면허로 되는지 렌터카 회사에 확인.'],
+ ['b5','book',5,'선셋 디너 예약 (후보: 타시 그릴)','2027-01-31','두짓타니 선셋 레스토랑. OpenTable로 예약.\n아이 의자 요청.'],
+ ['b6','book',6,'김해공항 가는 방법 정하기','2027-02-03','주차장 예약 또는 택시.\n2/10 17:25까지 공항 도착(출발 2시간 30분 전).'],
+ ['d1','doc',1,'어른 여권 2개 재발급','2026-12-31','정부24 온라인 재발급 → 수령 기관 강서구청.\n찾을 때 본인 방문, 기존 여권과 신분증 지참.'],
+ ['d2','doc',2,'아이 여권 신규','2026-12-31','강서구청 민원지원과 방문 신청.\n아이 여권 사진, 부모 신분증, 법정대리인 동의서(창구 작성).\n아이 동반 여부는 전화로 먼저 확인.','051-970-4022'],
+ ['d3','doc',3,'ESTA 3인','2027-01-27','1인 $40.62, 여권이 나온 뒤 신청.\n무료인 G-CNMI ETA도 가능.'],
+ ['d4','doc',4,'여행자보험 3인','2027-02-01','아이 포함 3인, 2/10~2/15.'],
+ ['d5','doc',5,'운전면허 확인','2027-02-01','렌터카 회사에 한국 면허로 운전 가능한지 확인.\n필요하면 국제운전면허증 발급.'],
+ ['d6','doc',6,'여권·예약 확인서 사진 저장','2027-02-05','여권 3개, 항공권, 호텔, 투어, 렌터카, 보험.\n두 사람 폰에 모두 저장.'],
+ ['m1','money',1,'해외 결제 카드 준비','2027-01-31','해외 수수료가 적은 카드, 해외 사용 설정 확인.'],
+ ['m2','money',2,'달러 조금 환전','2027-02-05','팁, 현금만 받는 곳 대비. 소액권 위주.'],
+ ['m3','money',3,'데이터: eSIM 또는 로밍','2027-02-05','두 사람 모두. 길찾기, 연락용.'],
+ ['g1','go',1,'진에어 온라인 체크인','2027-02-09','출발 전날 확인. 좌석 세 자리 나란히인지 다시 보기.'],
+ ['g2','go',2,'짐 무게 재기','2027-02-09','1인 23kg × 2개까지.'],
+ ['g3','go',3,'아이 컨디션 확인','2027-02-10','열, 기침 확인. 해열제 챙겼는지.'],
+ ['g4','go',4,'집 정리','2027-02-10','가스, 전기, 창문, 음식물 쓰레기.'],
+ ...['여권 3개 (아이 것 포함)','휴대폰, 충전기, 보조배터리','수영복, 래시가드','선크림, 선글라스, 모자','슬리퍼 또는 아쿠아슈즈','얇은 긴팔 (비행기, 실내 냉방)','잠옷, 속옷, 옷 5일치','세면도구, 화장품','운전면허증','카드, 달러','개인 약 (소화제, 진통제)'].map((t,i)=>['a'+(i+1),'packA',i+1,t]),
+ ...['기저귀 (넉넉히)','물놀이 기저귀','물티슈 여러 개','아이 래시가드, 수영모','아기 선크림','아이 모자, 선글라스','해열제, 체온계','가벼운 유모차','아기띠','기내 간식, 빨대컵','잠옷, 여벌옷 넉넉히','좋아하는 장난감, 책, 영상','턱받이, 아이 수저','튜브 또는 구명조끼'].map((t,i)=>['k'+(i+1),'packK',i+1,t]),
+ ...['상비약 (밴드, 연고, 모기 기피제)','돼지코 어댑터 2~3개 (괌은 110V)','우산 또는 우비 (스콜 대비)','지퍼백, 비닐봉지 (젖은 옷)','작은 세제, 빨래집게','물병'].map((t,i)=>['c'+(i+1),'packC',i+1,t])
+];
+
+const gateCard=()=>{
+ if(S.code===null)return `<div class="pane"><div class="card" style="text-align:center"><h3>🔑 가족 링크로 열어 주세요</h3><p class="muted">처음 한 번만 가족 전용 링크로 열면 돼요. 홈 화면 아이콘에서 열었다면 링크 속 가족 암호를 붙여 넣어 주세요.</p><input type="text" id="codeIn" placeholder="가족 암호" autocomplete="off"><p id="codeErr" style="color:#c00018;font-size:14px;margin:6px 0 0;display:none">암호가 너무 짧아요. 링크의 f= 뒤 글자를 모두 넣어 주세요</p><button class="btn red wide" data-act="setCode" style="margin-top:8px">들어가기</button></div></div>`;
+ if(S.db&&!S.me)return `<div class="pane"><div class="card" style="text-align:center"><h3>🌺 누구세요?</h3><p class="muted">한 번만 고르면 돼요. 체크와 기록에 이름이 붙어요.</p><div class="row" style="gap:8px"><button class="btn red wide" data-who="남편">남편</button><button class="btn red wide" data-who="아내">아내</button></div></div></div>`;
+ return '';
+};
+const baseRender=render;
+render=function(){baseRender();const g=gateCard();if(g){const app=$('#app');const p=document.createElement('div');p.innerHTML=g;app.insertBefore(p.firstChild,app.querySelector('.tiles')||app.children[1]||null)}};
+document.addEventListener('click',e=>{
+ const w=e.target.closest('[data-who]');if(w){store('guam-who',w.dataset.who);S.me=w.dataset.who;render();toast(w.dataset.who==='남편'?'남편으로 정했어요':'아내로 정했어요');return}
+ const c=e.target.closest('[data-act="setCode"]');if(c){const v=($('#codeIn').value||'').trim();if(v.length<24){$('#codeErr').style.display='block';return}store('guam-family',v);location.reload()}
+});
+S.me=store('guam-who')||null;
+window.startData=(db,code)=>{
+ S.db=db;S.code=code;S.status='';
+ const fail=e=>{S.status=e&&e.code==='permission-denied'?'가족 암호가 맞지 않아요':'데이터를 불러오지 못했어요. 다시 열어 주세요';render()};
+ const sub=(path,key)=>db.collection(path).onSnapshot(s=>{S[key]=s.docs.map(x=>({id:x.id,...x.data()}));render();
+   if(key==='prep'&&!s.metadata.fromCache&&!s.docs.length&&!S.seeded){S.seeded=true;Promise.all(SEED.map(([id,group,order,title,due,detail,phone])=>db.doc('prep/'+id).set({group,order,title,due:due||'',detail:detail||'',phone:phone||'',done:false}))).catch(()=>{})}},fail);
+ sub('prep','prep');sub('expenses','exp');sub('memos','memos');render();
+ db.collection('sched').onSnapshot(s=>{S.sched=s.docs.map(x=>({id:x.id,...x.data()}));if(!s.metadata.fromCache){S.schedLoaded=true;
+   if(!s.docs.length&&!S.schedSeeded){S.schedSeeded=true;Promise.all(DAYS.flatMap((d,di)=>d.items.map((it,i)=>db.doc('sched/s'+di+'_'+i).set({day:d.d,t:it.t,title:it.title,sub:it.sub||'',map:it.map||'',kid:!!it.kid})))).catch(()=>{})}}
+   render()},fail);
+ db.collection('info').onSnapshot(s=>{if(!s.metadata.fromCache&&!s.docs.length&&!S.infoSeeded){S.infoSeeded=true;Promise.all(Object.entries(INFO).map(([k,v])=>db.doc('info/'+k).set(k==='kid'?{text:v.memo,fields:{nap:'13:30~15:30',hospital:'Guam Regional Medical City (데데도)',sos:'911',care:''},at:Date.now()}:{text:v.memo,at:Date.now()}))).catch(()=>{})}S.infoNotes={};S.infoDocs={};for(const x of s.docs){const v=x.data()||{};S.infoDocs[x.id]=v;S.infoNotes[x.id]=v.text||''}const busy=document.activeElement&&document.activeElement.id==='infoNote';if(!busy)render()},fail);
+ db.doc('settings/main').onSnapshot(s=>{if(s.exists){const v=s.data();S.set={rate:+v.rate||1400,budget:+v.budget||2000000}}render()},fail);
+};
+setTimeout(()=>{if(!S.db&&S.code!==null){S.status='인터넷 연결을 확인해 주세요';render()}},10000);
+window.needCode=()=>{S.code=null;render()};
+}
+</script>
+<script type="module">
+// ====== 여기만 바꾸면 돼요 ======
+const firebaseConfig = {
+  apiKey: "AIzaSyCjoRlgVUiXwl-96oUykhzRU660NsSDjTs",
+  authDomain: "guam-trip.firebaseapp.com",
+  projectId: "guam-trip",
+  appId: "1:956238802600:web:62ba2cff0292325fd9dc9d"
+};
+// ===============================
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {initializeFirestore,persistentLocalCache,doc,collection,setDoc,updateDoc,deleteDoc,addDoc,onSnapshot} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
+const fromUrl=new URLSearchParams(location.search).get('f');
+if(fromUrl&&fromUrl.length>=24)ls('guam-family',fromUrl);
+const code=ls('guam-family');
+if(firebaseConfig.apiKey==='PASTE_HERE'){const t=document.getElementById('toast');t.textContent='Firebase 설정값을 아직 넣지 않았어요';t.style.display='block'}
+else if(!code)window.needCode();
+else{
+ const app=initializeApp(firebaseConfig);
+ let fs;try{fs=initializeFirestore(app,{localCache:persistentLocalCache()})}catch(e){fs=initializeFirestore(app,{})}
+ const P=p=>`families/${code}/${p}`;
+ const wrap=s=>({id:s.id,exists:s.exists(),data:()=>s.data(),metadata:{fromCache:s.metadata.fromCache}});
+ const db={
+  doc:p=>({set:d=>setDoc(doc(fs,P(p)),d),update:d=>updateDoc(doc(fs,P(p)),d),delete:()=>deleteDoc(doc(fs,P(p))),onSnapshot:(n,e)=>onSnapshot(doc(fs,P(p)),s=>n(wrap(s)),e)}),
+  collection:p=>({add:d=>addDoc(collection(fs,P(p)),d),onSnapshot:(n,e)=>onSnapshot(collection(fs,P(p)),s=>n({docs:s.docs.map(wrap),metadata:{fromCache:s.metadata.fromCache}}),e)})
+ };
+ window.startData(db,code);
+}
+</script>
+</body>
+</html>
