@@ -175,8 +175,7 @@ const DAYS = [
 const INFO = {
  flight:{name:'항공',ic:'✈️',cls:'t-red',memo:'진에어 (아직 예약 전)\n- 가는 편: 2/10(수) 한국 19:55 → 괌 00:55\n- 오는 편: 2/15(월) 새벽, 예약 후 시간 확인\n- 3인 왕복 약 140만 원 (12/2 조회)\n- 수하물 1인 23kg × 2개\n- 아이도 좌석 필요, 세 자리 나란히'},
  hotel:{name:'숙소',ic:'🏨',cls:'t-sky',memo:'숙소 후보 (아직 예약 전)\n- 두짓비치 리조트: 2/10~2/15 5박, 오션뷰 조식 포함 1박 약 44만 원\n- 무료 취소 요금으로 예약하기\n- 두짓 골드 회원가와 비교\n- 2/11 새벽 2시 도착, 침대 가드 요청\n- 2살 아이는 조식 무료\n- 전화 +1 671-649-9000'},
- tour:{name:'투어',ic:'🌴',cls:'t-hib',memo:'투어 후보 (아직 예약 전)\n- 밸리 오브 라떼: 탈로포포, 09:00 시작 약 4시간, 성인 $118, 점심 포함, 아이 요금 확인\n- 사랑의 절벽: 덜 붐비는 아침 9시쯤\n- 피쉬아이 해중전망대: 09~17시, 계단 많아 아기띠\n- 리조트 안 차모로 요리 체험'},
- food:{name:'맛집',ic:'🍽️',cls:'t-lime',memo:'가 보고 싶은 곳\n- 타시 그릴(두짓타니) 선셋 디너, OpenTable 예약\n- 프로아: 차모로 음식\n- 꼭 먹어 보기: 레드라이스, 켈라구엔, BBQ\n- 편의점: ABC 스토어\n- 가기 전에 영업시간 확인'},
+ tour:{name:'투어 · 맛집',ic:'🌴',cls:'t-hib',memo:'투어 후보 (아직 예약 전)\n- 밸리 오브 라떼: 탈로포포, 09:00 시작 약 4시간, 성인 $118, 점심 포함, 아이 요금 확인\n- 사랑의 절벽: 덜 붐비는 아침 9시쯤\n- 피쉬아이 해중전망대: 09~17시, 계단 많아 아기띠\n\n가 보고 싶은 맛집\n- 타시 그릴(두짓타니) 선셋 디너, OpenTable 예약\n- 프로아: 차모로 음식\n- 꼭 먹어 보기: 레드라이스, 켈라구엔, BBQ\n- 가기 전에 영업시간 확인'},
  kid:{name:'아이',ic:'👶',cls:'t-lav',memo:'아이 챙기기\n- 낮잠 13:30~15:30\n- 응급 전화 911\n- 큰 병원: Guam Regional Medical City (데데도)\n- 해열제, 체온계는 손 닿는 곳에'}
 };
 
@@ -279,21 +278,22 @@ function schedule(){
 const IF={
  flight:{type:'one',fields:[['air','항공사','예: 진에어'],['code','예약 번호','예: AB1234'],['go','가는 편','예: 2/10 19:55 김해 → 00:55 괌'],['back','오는 편','예: 2/15 02:50 괌 → 06:40 김해'],['seat','좌석','예: 23A·B·C'],['bag','수하물','예: 1인 23kg × 2개']]},
  hotel:{type:'one',fields:[['name','숙소 이름','예: 두짓비치 리조트'],['code','예약 번호',''],['in','체크인','예: 2/10'],['out','체크아웃','예: 2/15'],['cancel','무료 취소 마감','예: 2/7'],['tel','전화',''],['place','지도 검색어','예: Dusit Beach Resort Guam']]},
- tour:{type:'list',unit:'투어',fields:[['name','투어 이름','예: 밸리 오브 라떼'],['when','날짜 · 시간','예: 2/12 09:00'],['code','예약 번호',''],['price','요금','예: 성인 $118'],['place','지도 검색어','예: Valley of the Latte Guam']]},
- food:{type:'list',unit:'가게',fields:[['name','가게 이름','예: 타시 그릴'],['what','먹을 것','예: 선셋 디너'],['when','예약 · 날짜','예: 2/13 18:00'],['place','지도 검색어','예: Tasi Grill Guam']]},
+ tour:{type:'list',unit:'투어 · 맛집',fields:[['kind','종류',''],['name','이름','예: 밸리 오브 라떼 / 타시 그릴'],['when','날짜 · 시간','예: 2/12 09:00'],['what','내용 · 먹을 것','예: 점심 포함 / 선셋 디너'],['price','요금','예: 성인 $118'],['code','예약 번호',''],['place','지도 검색어','예: Tasi Grill Guam']]},
  kid:{type:'one',fields:[['nap','낮잠 시간','예: 13:30~15:30'],['hospital','가까운 병원',''],['sos','응급 연락처','예: 911'],['care','주의할 점','']]}
 };
-const fform=(fs,v,del)=>`<div id="iform">${fs.map(([key,lab,ph])=>`<label class="muted" style="display:block;margin:8px 0 4px">${lab}</label><input type="text" id="f_${key}" maxlength="80" placeholder="${esc(ph)}" value="${esc((v||{})[key]||'')}">`).join('')}
+const KINDS=[['tour','🌴 투어'],['food','🍽️ 맛집']];
+const fform=(fs,v,del)=>`<div id="iform">${fs.map(([key,lab,ph])=>key==='kind'?`<input type="hidden" id="f_kind" value="${esc((v||{}).kind||S.ikindDef||'tour')}"><div class="cats" style="margin:4px 0">${KINDS.map(([k,n])=>`<button class="cat ${((v||{}).kind||S.ikindDef||'tour')===k?'on':''}" data-ikind="${k}">${n}</button>`).join('')}</div>`:`<label class="muted" style="display:block;margin:8px 0 4px">${lab}</label><input type="text" id="f_${key}" maxlength="80" placeholder="${esc(ph)}" value="${esc((v||{})[key]||'')}">`).join('')}
  <div class="row" style="gap:8px;margin-top:12px"><button class="btn ghost" data-act="iCancel">취소</button>${del?`<button class="btn ghost" data-act="iDel">지우기</button>`:''}<button class="btn red" data-act="iSave" style="flex:1;justify-content:center">저장</button></div></div>`;
-const fview=(fs,v)=>{const rows=fs.filter(([key])=>(v||{})[key]&&key!=='place');const pl=(v||{}).place;
+const fview=(fs,v)=>{const rows=fs.filter(([key])=>(v||{})[key]&&key!=='place'&&key!=='kind');const pl=(v||{}).place;
  return `${rows.length?`<dl class="kv">${rows.map(([key,lab])=>`<dt>${lab}</dt><dd>${esc(v[key])}</dd>`).join('')}</dl>`:'<p class="muted" style="margin:0">아직 입력한 정보가 없어요</p>'}${pl?`<a class="btn ghost" href="${gmap(pl)}" target="_blank" rel="noopener" style="margin-top:10px">📍 구글 지도</a>`:''}`};
 function info(k){const I=INFO[k];const F=IF[k];const D=(S.infoDocs||{})[k]||{};const txt=D.text;
  let body;
  if(F.type==='one'){body=`<div class="card"><div class="row" style="align-items:center;margin-bottom:8px"><h3 style="margin:0">${I.ic} ${esc(I.name)} 정보</h3>${S.iedit==='one'&&S.ikey===k?'':`<button class="btn ghost" data-act="iEdit" data-i="one" data-k="${k}">✏️ 입력</button>`}</div>${S.iedit==='one'&&S.ikey===k?fform(F.fields,D.fields,false):fview(F.fields,D.fields)}</div>`}
  else{const items=D.items||[];
-  body=items.map((it,i)=>`<div class="card">${S.iedit===String(i)?`<h3>${esc(F.unit)} 고치기</h3>`+fform(F.fields,it,true):`<div class="row" style="align-items:center;margin-bottom:8px"><h3 style="margin:0">${esc(it.name||F.unit)}</h3><button class="btn ghost" data-act="iEdit" data-i="${i}" data-k="${k}">✏️ 고치기</button></div>${fview(F.fields.filter(f=>f[0]!=='name'),it)}`}</div>`).join('')
+  const kf=k==='tour'?(S.kf||'all'):'all';const kfBar=k==='tour'?`<div class="cats" style="margin:0 0 10px">${[['all','전체'],...KINDS].map(([x,n])=>`<button class="cat ${kf===x?'on':''}" data-kf="${x}">${n} ${x==='all'?items.length:items.filter(it=>(it.kind||'tour')===x).length}</button>`).join('')}</div>`:'';
+  body=kfBar+items.map((it,i)=>kf!=='all'&&(it.kind||'tour')!==kf&&S.iedit!==String(i)?'':`<div class="card">${S.iedit===String(i)?`<h3>${esc(F.unit)} 고치기</h3>`+fform(F.fields,it,true):`<div class="row" style="align-items:center;margin-bottom:8px"><h3 style="margin:0">${k==='tour'?(it.kind==='food'?'🍽️ ':'🌴 '):''}${esc(it.name||F.unit)}</h3><button class="btn ghost" data-act="iEdit" data-i="${i}" data-k="${k}">✏️ 고치기</button></div>${fview(F.fields.filter(f=>f[0]!=='name'),it)}`}</div>`).join('')
   +(S.iedit==='new'?`<div class="card"><h3>＋ 새 ${esc(F.unit)}</h3>${fform(F.fields,{},false)}</div>`:`<button class="btn wide" data-act="iEdit" data-i="new" data-k="${k}" style="margin-bottom:12px">＋ ${esc(F.unit)} 추가</button>`)}
- return `<div class="ihead ${I.cls}"><div class="bar"><button class="back" data-go="home" aria-label="처음으로" style="background:rgba(10,42,87,.85)">←</button><h1>🌴 여행 정보</h1></div><div class="itabs">${['flight','hotel','tour','food','kid'].map(x=>`<button class="itab ${x===k?'on':''}" data-itab="${x}">${INFO[x].ic} ${INFO[x].name}</button>`).join('')}</div></div>
+ return `<div class="ihead ${I.cls}"><div class="bar"><button class="back" data-go="home" aria-label="처음으로" style="background:rgba(10,42,87,.85)">←</button><h1>🌴 여행 정보</h1></div><div class="itabs">${['flight','hotel','tour','kid'].map(x=>`<button class="itab ${x===k?'on':''}" data-itab="${x}">${INFO[x].ic} ${INFO[x].name}</button>`).join('')}</div></div>
  <div class="pane">${body}
  <div class="card"><h3>📝 메모</h3><textarea id="infoNote" rows="6" placeholder="${esc(I.name)} 관련 메모" style="line-height:1.6">${esc(txt==null?'':txt)}</textarea><button class="btn wide" data-act="saveInfo" data-k="${k}" style="margin-top:8px">메모 저장</button><p class="note">아내와 같이 보는 칸이에요</p></div></div>`;
 }
@@ -378,7 +378,7 @@ function memo(){
 
 function render(){
  const v=(location.hash||'#home').slice(1);const app=$('#app');let h;
- if(v==='sos')h=sos();else if(v==='schedule')h=schedule();else if(v==='info')h=info(S.infoTab||'flight');else if(INFO[v]){S.infoTab=v;h=info(v)}else if(v==='prep')h=prep();else if(v==='money')h=money();else if(v==='memo')h=memo();else h=home();
+ if(v==='sos')h=sos();else if(v==='schedule')h=schedule();else if(v==='info')h=info(S.infoTab||'flight');else if(INFO[v]||v==='food'){if(v==='food')v='tour';S.infoTab=v;h=info(v)}else if(v==='prep')h=prep();else if(v==='money')h=money();else if(v==='memo')h=memo();else h=home();
  const keep={};for(const id of ['amt','expMemo','expDate','memoIn','newPrep','infoNote','qIn','qAmt','qT','qCur','peTitle','peDue','peDet']){const el=document.getElementById(id);if(el&&(el.value||id.startsWith('pe')))keep[id]=el.value}
  const sk={};if(S.sedit&&S.sedit===S._se)for(const id of ['sT','sTitle','sSub','sMap','sKid']){const el=document.getElementById(id);if(el)sk[id]=id==='sKid'?el.checked:el.value}S._se=S.sedit;
  const ik={};if(S.iedit&&S.iedit===S._ie&&(S.infoTab||'')===S._it)for(const el of document.querySelectorAll('#iform input'))ik[el.id]=el.value;S._ie=S.iedit;S._it=S.infoTab||'';
@@ -410,6 +410,8 @@ document.addEventListener('click',async ev=>{
  if(d.cat){S.cat=d.cat;render();return}
  if(d.cur){S.cur=d.cur;render();setTimeout(()=>{const a=$('#amt');if(a)a.focus()},0);return}
  if(d.mode){store('guam-mode',d.mode);settings();render();return}
+ if(d.ikind){const h=$('#f_kind');if(h)h.value=d.ikind;t.parentNode.querySelectorAll('[data-ikind]').forEach(b=>b.classList.toggle('on',b.dataset.ikind===d.ikind));return}
+ if(d.kf){S.kf=d.kf;S.ikindDef=d.kf==='all'?null:d.kf;render();return}
  if(d.itab){S.iedit=null;S.infoTab=d.itab;render();window.scrollTo(0,0);return}
  if(d.sedit){S.sedit=d.sedit;render();const f=$('#sform');if(f)f.scrollIntoView({block:'center'});return}
  if(d.ptab){S.prepTab=d.ptab;S.pgrp=null;render();return}
@@ -512,7 +514,8 @@ window.startData=(db,code)=>{
  db.collection('sched').onSnapshot(s=>{S.sched=s.docs.map(x=>({id:x.id,...x.data()}));if(!s.metadata.fromCache||s.docs.length){S.schedLoaded=true;
    if(!s.metadata.fromCache&&!s.docs.length&&!S.schedSeeded){S.schedSeeded=true;Promise.all(DAYS.flatMap((d,di)=>d.items.map((it,i)=>db.doc('sched/s'+di+'_'+i).set({day:d.d,t:it.t,title:it.title,sub:it.sub||'',map:it.map||'',kid:!!it.kid})))).catch(()=>{})}}
    render()},fail);
- db.collection('info').onSnapshot(s=>{if(!s.metadata.fromCache&&!s.docs.length&&!S.infoSeeded){S.infoSeeded=true;Promise.all(Object.entries(INFO).map(([k,v])=>db.doc('info/'+k).set(k==='kid'?{text:v.memo,fields:{nap:'13:30~15:30',hospital:'Guam Regional Medical City (데데도)',sos:'911',care:''},at:Date.now()}:{text:v.memo,at:Date.now()}))).catch(()=>{})}S.infoNotes={};S.infoDocs={};for(const x of s.docs){const v=x.data()||{};S.infoDocs[x.id]=v;S.infoNotes[x.id]=v.text||''}const busy=document.activeElement&&document.activeElement.id==='infoNote';if(!busy)render()},fail);
+ db.collection('info').onSnapshot(s=>{if(!s.metadata.fromCache&&!s.docs.length&&!S.infoSeeded){S.infoSeeded=true;Promise.all(Object.entries(INFO).map(([k,v])=>db.doc('info/'+k).set(k==='kid'?{text:v.memo,fields:{nap:'13:30~15:30',hospital:'Guam Regional Medical City (데데도)',sos:'911',care:''},at:Date.now()}:{text:v.memo,at:Date.now()}))).catch(()=>{})}S.infoNotes={};S.infoDocs={};for(const x of s.docs){const v=x.data()||{};S.infoDocs[x.id]=v;S.infoNotes[x.id]=v.text||''}
+  {const F0=S.infoDocs.food,T0=S.infoDocs.tour;if(F0&&!F0.merged&&!s.metadata.fromCache&&!S.migFood){S.migFood=true;const items=[...((T0&&T0.items)||[]).map(x=>({kind:'tour',...x})),...(F0.items||[]).map(x=>({...x,kind:'food'}))];const ft=(F0.text||'').trim();const tt=((T0&&T0.text)||'').trim();const text=ft?(tt?tt+'\n\n'+ft:ft):tt;Promise.all([T0?db.doc('info/tour').update({items,text}):db.doc('info/tour').set({items,text,at:Date.now()}),db.doc('info/food').update({merged:true})]).catch(()=>{S.migFood=false})}}const busy=document.activeElement&&document.activeElement.id==='infoNote';if(!busy)render()},fail);
  db.doc('settings/main').onSnapshot(s=>{if(s.exists){const v=s.data();S.set={rate:+v.rate||1400,budget:+v.budget||2000000}}render()},fail);
 };
 setTimeout(()=>{if(!S.db&&S.code!==null){S.status='인터넷 연결을 확인해 주세요';render()}},10000);
