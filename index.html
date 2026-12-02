@@ -328,7 +328,13 @@ function prep(){
  const tab=S.prepTab||'todo';const st=prepStats();const ps=packStats();
  const [tot,dn]=tab==='todo'?[st.must.length,st.done.length]:[ps.all.length,ps.done.length];const pct=tot?Math.round(dn/tot*100):0;const urgent=st.left[0];
  const due=p=>{if(!p.due||p.done)return '';const days=Math.round((Date.parse(p.due)-Date.parse(guamNow().date))/864e5);return `<span class="due ${days>30?'ok':''}">${md(p.due)}</span>`};
- const row=p=>`<div class="chk ${p.done?'done':''}"><button class="box2" data-check="${esc(p.id)}" aria-label="${esc(p.title)} 체크">${p.done?'✓':''}</button><div style="flex:1"><div class="row" style="align-items:center"><button class="ct" data-det="${esc(p.id)}">${esc(p.title)}</button>${due(p)}${p.done&&p.doneBy?`<span class="who">${esc(who(p.doneBy))}</span>`:''}</div>${S.open[p.id]?`<div class="det">${esc(p.detail||'메모 없음')}${p.phone?`\n📞 ${esc(p.phone)}`:''}</div><button class="btn ghost" data-pdel="${esc(p.id)}" style="margin:6px 0 0 40px;min-height:34px;font-size:13px">🗑️ 지우기</button>`:''}</div></div>`;
+ const pform=p=>{const gs=isTodo(p.group)?TODO_G:PACK_G;return `<div class="card" style="border-color:var(--mango);margin:6px 0">
+  <h3>✏️ 고치기</h3><input type="text" id="peTitle" maxlength="40" value="${esc(p.title)}" placeholder="이름">
+  <label class="sub" style="display:block;margin-top:8px">📅 언제까지 (선택)</label><input type="date" id="peDue" value="${esc(p.due||'')}">
+  <label class="sub" style="display:block;margin-top:8px">📝 메모 (선택)</label><textarea id="peDet" rows="2" placeholder="자세한 내용">${esc(p.detail||'')}</textarea>
+  <div class="cats" style="margin:10px 0 0">${gs.map(([g,n])=>`<button class="cat ${(S.peGrp||p.group)===g?'on':''}" data-pegrp="${g}">${n}</button>`).join('')}</div>
+  <div class="row" style="gap:8px;margin-top:10px"><button class="btn red" data-act="pSave" style="flex:1">저장</button><button class="btn ghost" data-act="pCancel" style="flex:none">취소</button><button class="btn ghost" data-pdel="${esc(p.id)}" style="flex:none">🗑️ 지우기</button></div></div>`};
+ const row=p=>S.pedit===p.id?pform(p):`<div class="chk ${p.done?'done':''}"><button class="box2" data-check="${esc(p.id)}" aria-label="${esc(p.title)} 체크">${p.done?'✓':''}</button><div style="flex:1"><div class="row" style="align-items:center"><button class="ct" data-det="${esc(p.id)}">${esc(p.title)}</button>${due(p)}${p.done&&p.doneBy?`<span class="who">${esc(who(p.doneBy))}</span>`:''}</div>${S.open[p.id]&&(p.detail||p.phone)?`<div class="det">${esc(p.detail||'')}${p.phone?`\n📞 ${esc(p.phone)}`:''}</div>`:''}</div><button class="ib" data-pedit="${esc(p.id)}" aria-label="${esc(p.title)} 고치기" style="font-size:17px;opacity:.75">✏️</button></div>`;
  const groups=tab==='todo'?TODO_G:PACK_G;
  const grp=([g,name])=>{const items=S.prep.filter(p=>p.group===g).sort((a,b)=>(a.order||0)-(b.order||0));const d=items.filter(p=>p.done).length;
   return `<p class="grp">${name} <span class="muted" style="font-family:'Noto Sans KR'">${d}/${items.length}</span></p><div class="card">${items.length?items.map(row).join(''):'<p class="muted" style="margin:0">아직 항목이 없어요</p>'}</div>`};
@@ -371,12 +377,12 @@ function memo(){
 function render(){
  const v=(location.hash||'#home').slice(1);const app=$('#app');let h;
  if(v==='sos')h=sos();else if(v==='schedule')h=schedule();else if(v==='info')h=info(S.infoTab||'flight');else if(INFO[v]){S.infoTab=v;h=info(v)}else if(v==='prep')h=prep();else if(v==='money')h=money();else if(v==='memo')h=memo();else h=home();
- const keep={};for(const id of ['amt','expMemo','expDate','memoIn','newPrep','infoNote','qIn','qAmt','qT','qCur']){const el=document.getElementById(id);if(el&&el.value)keep[id]=el.value}
+ const keep={};for(const id of ['amt','expMemo','expDate','memoIn','newPrep','infoNote','qIn','qAmt','qT','qCur','peTitle','peDue','peDet']){const el=document.getElementById(id);if(el&&(el.value||id.startsWith('pe')))keep[id]=el.value}
  const sk={};if(S.sedit&&S.sedit===S._se)for(const id of ['sT','sTitle','sSub','sMap','sKid']){const el=document.getElementById(id);if(el)sk[id]=id==='sKid'?el.checked:el.value}S._se=S.sedit;
  const ik={};if(S.iedit&&S.iedit===S._ie&&(S.infoTab||'')===S._it)for(const el of document.querySelectorAll('#iform input'))ik[el.id]=el.value;S._ie=S.iedit;S._it=S.infoTab||'';
  const focus=document.activeElement&&document.activeElement.id;
  app.innerHTML=h;
- for(const id in keep){const el=document.getElementById(id);if(el&&!el.value)el.value=keep[id]}
+ for(const id in keep){const el=document.getElementById(id);if(el&&(!el.value||id.startsWith('pe')))el.value=keep[id]}
  for(const id in sk){const el=document.getElementById(id);if(el){if(id==='sKid')el.checked=sk[id];else el.value=sk[id]}}
  if(focus){const el=document.getElementById(focus);if(el&&el.focus)el.focus()}
  for(const id in ik){const el=document.getElementById(id);if(el)el.value=ik[id]}
@@ -396,6 +402,8 @@ document.addEventListener('click',async ev=>{
  if(d.go){location.hash=d.go==='home'?'':d.go;if(d.go==='home')render();window.scrollTo(0,0);return}
  if(d.day){S.day=d.day;render();return}
  if(d.tog){S.open[d.tog]=!S.open[d.tog];render();return}
+ if(d.pedit){S.pedit=d.pedit;S.peGrp=null;render();const i=$('#peTitle');if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length)}return}
+ if(d.pegrp){S.peGrp=d.pegrp;render();return}
  if(d.det){S.open[d.det]=!S.open[d.det];render();return}
  if(d.cat){S.cat=d.cat;render();return}
  if(d.cur){S.cur=d.cur;render();setTimeout(()=>{const a=$('#amt');if(a)a.focus()},0);return}
@@ -405,7 +413,7 @@ document.addEventListener('click',async ev=>{
  if(d.ptab){S.prepTab=d.ptab;S.pgrp=null;render();return}
  if(d.pgrp){S.pgrp=d.pgrp;render();const i=$('#newPrep');if(i)i.focus();return}
  if(d.qd){S.qDest=d.qd;render();const q=$('#qIn');if(q)q.focus();return}
- if(d.pdel){if(!t.dataset.sure){t.dataset.sure='1';t.textContent='정말 지울까요?';setTimeout(()=>{t.dataset.sure='';t.textContent='🗑️ 지우기'},3000);return}await write(()=>S.db.doc('prep/'+d.pdel).delete(),'지웠어요');return}
+ if(d.pdel){if(!t.dataset.sure){t.dataset.sure='1';t.textContent='정말 지울까요?';setTimeout(()=>{t.dataset.sure='';t.textContent='🗑️ 지우기'},3000);return}await write(()=>S.db.doc('prep/'+d.pdel).delete(),'지웠어요');S.pedit=null;render();return}
  if(d.check){const p=S.prep.find(x=>x.id===d.check);if(!p)return;const nd=!p.done;await write(()=>S.db.doc('prep/'+p.id).update({done:nd,doneBy:nd?S.me:null,doneAt:nd?Date.now():null}));return}
  if(d.delexp){await write(()=>S.db.doc('expenses/'+d.delexp).delete(),'지웠어요');return}
  if(d.delmemo){await write(()=>S.db.doc('memos/'+d.delmemo).delete(),'지웠어요');return}
@@ -413,6 +421,8 @@ document.addEventListener('click',async ev=>{
  if(d.mdone){const m=S.memos.find(x=>x.id===d.mdone);if(m)await write(()=>S.db.doc('memos/'+m.id).update({done:!m.done}));return}
  const act=d.act;if(!act)return;
  if(act==='settings')return settings();
+ if(act==='pCancel'){S.pedit=null;render();return}
+ if(act==='pSave'){const p=S.prep.find(x=>x.id===S.pedit);if(!p){S.pedit=null;render();return}const v=$('#peTitle').value.trim();if(!v){$('#peTitle').focus();toast('이름을 적어 주세요');return}const up={title:v,due:$('#peDue').value||null,detail:$('#peDet').value.trim(),group:S.peGrp||p.group};if(await write(()=>S.db.doc('prep/'+p.id).update(up),'고쳤어요')){S.pedit=null;S.peGrp=null;render()}return}
  if(act==='pAddOpen'){S.padd=!S.padd;render();window.scrollTo(0,0);const i=$('#newPrep');if(i)i.focus();return}
  if(act==='iEdit'){S.iedit=d.i;S.ikey=d.k||S.infoTab||'flight';render();const f=$('#iform');if(f){f.scrollIntoView({block:'center'});const i=f.querySelector('input');if(i)i.focus()}return}
  if(act==='iCancel'){S.iedit=null;render();return}
