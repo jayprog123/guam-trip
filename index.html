@@ -339,7 +339,7 @@ const smartCard=k=>`<div class="card" style="border:2px dashed var(--mango)"><h3
  <p id="smartMsg" class="note" style="margin:8px 0 0">붙여넣거나 사진을 올리면 아래 칸을 채워 줘요. 저장 전에 한 번 확인해 주세요.</p></div>`;
 
 
-const APP_V='14';
+const APP_V='15';
 async function checkUpdate(){try{const r=await fetch('./index.html?t='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/const APP_V='(\d+)'/);if(m&&m[1]!==APP_V){const u=new URL(location.href);if(u.searchParams.get('v')===m[1])return;u.searchParams.set('v',m[1]);location.replace(u.toString())}}catch(e){}}
 checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 const MON={jan:1,feb:2,mar:3,apr:4,may:5,jun:6,jul:7,aug:8,sep:9,oct:10,nov:11,dec:12};
@@ -454,15 +454,15 @@ function prep(){
   <div class="cats" style="margin:10px 0 0">${gs.map(([g,n])=>`<button class="cat ${(S.peGrp||p.group)===g?'on':''}" data-pegrp="${g}">${n}</button>`).join('')}</div>
   <div class="row" style="gap:8px;margin-top:10px"><button class="btn red" data-act="pSave" style="flex:1">저장</button><button class="btn ghost" data-act="pCancel" style="flex:none">취소</button><button class="btn ghost" data-pdel="${esc(p.id)}" style="flex:none">🗑️ 지우기</button></div></div>`};
  const row=p=>S.pedit===p.id?pform(p):`<div class="chk ${p.done?'done':''}"><button class="box2" data-check="${esc(p.id)}" aria-label="${esc(p.title)} 체크">${p.done?'✓':''}</button><div style="flex:1"><div class="row" style="align-items:center"><button class="ct" data-det="${esc(p.id)}">${esc(p.title)}</button>${due(p)}${p.done&&p.doneBy?`<span class="who">${esc(who(p.doneBy))}</span>`:''}</div>${S.open[p.id]&&(p.detail||p.phone)?`<div class="det">${esc(p.detail||'')}${p.phone?`\n📞 ${esc(p.phone)}`:''}</div>`:''}</div><button class="ib" data-pedit="${esc(p.id)}" aria-label="${esc(p.title)} 고치기" style="font-size:17px;opacity:.75">✏️</button></div>`;
- const groups=tab==='todo'?TODO_G:PACK_G;const pk=PACK_G.some(x=>x[0]===S.pk)?S.pk:'packA';
- const pkChips=tab==='pack'?`<div class="itabs" style="margin:0 0 4px;position:sticky;top:0;z-index:5;background:var(--bg,#eef6ff);padding:8px 0">${PACK_G.map(([g,n])=>{const it=S.prep.filter(p=>p.group===g);return `<button class="itab ${pk===g?'on':''}" data-pk="${g}">${n} <small>${it.filter(p=>p.done).length}/${it.length}</small></button>`}).join('')}</div>`:'';
- const shown=tab==='pack'?PACK_G.filter(x=>x[0]===pk):groups;
+ const groups=tab==='todo'?TODO_G:PACK_G;const pk=tab==='pack'?(PACK_G.some(x=>x[0]===S.pk)?S.pk:'packA'):(TODO_G.some(x=>x[0]===S.tk)?S.tk:'book');
+ const pkChips=`<div class="itabs" style="margin:0 0 4px;position:sticky;top:0;z-index:5;background:var(--bg,#eef6ff);padding:8px 0;flex-wrap:wrap">${groups.map(([g,n])=>{const it=S.prep.filter(p=>p.group===g);return `<button class="itab ${pk===g?'on':''}" data-pk="${g}">${n} <small>${it.filter(p=>p.done).length}/${it.length}</small></button>`}).join('')}</div>`;
+ const shown=groups.filter(x=>x[0]===pk);
  const grp=([g,name])=>{const items=S.prep.filter(p=>p.group===g).sort((a,b)=>(a.order||0)-(b.order||0));const d=items.filter(p=>p.done).length;
   return `<p class="grp">${name} <span class="muted" style="font-family:'Noto Sans KR'">${d}/${items.length}</span></p><div class="card">${items.length?items.map(row).join(''):'<p class="muted" style="margin:0">아직 항목이 없어요</p>'}</div>`};
  const tabs=`<div class="itabs" style="margin-top:12px"><button class="itab ${tab==='todo'?'on':''}" data-ptab="todo">✅ 할 일 ${st.done.length}/${st.must.length}</button><button class="itab ${tab==='pack'?'on':''}" data-ptab="pack">🧳 준비물 ${ps.done.length}/${ps.all.length}</button></div>`;
  return topBar('준비',`<button class="plus" data-act="pAddOpen" aria-label="${tab==='todo'?'할 일':'준비물'} 추가">${S.padd?'×':'＋'}</button>`,`${tabs}<div class="meter"><i style="width:${pct}%"></i></div>${tab==='todo'&&urgent?`<p class="warn">⏰ 가장 급한 일: ${esc(urgent.title)}${urgent.due?' ('+md(urgent.due)+')':''}</p>`:''}`)+
  `<div class="pane">${S.padd?`<div class="card" style="border-color:var(--mango)"><h3>＋ ${tab==='todo'?'할 일':'준비물'} 추가</h3><div class="row" style="gap:8px"><input type="text" id="newPrep" maxlength="40" placeholder="${tab==='todo'?'예: 유심 사기':'예: 아쿠아슈즈'}" enterkeyhint="done"><button class="btn red" data-act="addPrep" style="flex:none;min-height:46px">추가</button></div>
- <div class="cats" style="margin:10px 0 0">${groups.map(([g,n])=>`<button class="cat ${(S.pgrp&&groups.some(x=>x[0]===S.pgrp)?S.pgrp:(tab==='pack'?pk:groups[0][0]))===g?'on':''}" data-pgrp="${g}">${n}</button>`).join('')}</div></div>`:''}
+ <div class="cats" style="margin:10px 0 0">${groups.map(([g,n])=>`<button class="cat ${(S.pgrp&&groups.some(x=>x[0]===S.pgrp)?S.pgrp:pk)===g?'on':''}" data-pgrp="${g}">${n}</button>`).join('')}</div></div>`:''}
  ${pkChips}${S.prep.length?shown.map(grp).join(''):'<div class="empty">목록을 불러오는 중이에요</div>'}</div></div>`;
 }
 
@@ -535,7 +535,7 @@ document.addEventListener('click',async ev=>{
  if(d.itab){S.iedit=null;S.infoTab=d.itab;if((location.hash||'').slice(1)!=='info')location.hash='info';else render();window.scrollTo(0,0);return}
  if(d.sedit){S.sedit=d.sedit;render();const f=$('#sform');if(f)f.scrollIntoView({block:'center'});return}
  if(d.ptab){S.prepTab=d.ptab;S.pgrp=null;render();return}
- if(d.pk){S.pk=d.pk;S.pgrp=d.pk;S.pedit=null;render();return}
+ if(d.pk){if(TODO_G.some(x=>x[0]===d.pk))S.tk=d.pk;else S.pk=d.pk;S.pgrp=d.pk;S.pedit=null;render();return}
  if(d.pgrp){S.pgrp=d.pgrp;render();const i=$('#newPrep');if(i)i.focus();return}
  if(d.qd){S.qDest=d.qd;render();const q=$('#qIn');if(q)q.focus();return}
  if(d.pdel){if(!t.dataset.sure){t.dataset.sure='1';t.textContent='정말 지울까요?';setTimeout(()=>{t.dataset.sure='';t.textContent='🗑️ 지우기'},3000);return}await write(()=>S.db.doc('prep/'+d.pdel).delete(),'지웠어요');S.pedit=null;render();return}
@@ -580,7 +580,7 @@ document.addEventListener('click',async ev=>{
  if(act==='addExp'){const v=+$('#amt').value;if(!(v>0)){$('#expErr').style.display='block';$('#amt').focus();return}const memoTxt=$('#expMemo').value.trim();const cash=$('#cash').checked;const dt=$('#expDate').value||guamNow().date;S.expDate=dt;
   if(await write(()=>S.db.collection('expenses').add({usd:Math.round(v*100)/100,...((S.cur||'USD')==='KRW'?{cur:'KRW',krw:Math.round(v),usd:0}:{cur:'USD'}),cat:S.cat,cash,memo:memoTxt,date:dt,by:S.me,at:Date.now()}),'기록했어요')){$('#amt').value='';$('#expMemo').value='';$('#cash').checked=false;S.cash=false;render()}return}
  if(act==='addMemo'){const v=$('#memoIn').value.trim();if(!v){$('#memoIn').focus();toast('메모를 먼저 적어 주세요');return}const todo=$('#memoTodo')?$('#memoTodo').checked:false;if(await write(()=>S.db.collection('memos').add({text:v,pinned:false,check:todo,done:false,by:S.me,at:Date.now()}),'남겼어요')){$('#memoIn').value='';render()}return}
- if(act==='addPrep'){const v=$('#newPrep').value.trim();if(!v){$('#newPrep').focus();toast('먼저 적어 주세요');return}const gs=(S.prepTab||'todo')==='todo'?TODO_G:PACK_G;const g=S.pgrp&&gs.some(x=>x[0]===S.pgrp)?S.pgrp:((S.prepTab||'todo')==='pack'&&PACK_G.some(x=>x[0]===S.pk)?S.pk:gs[0][0]);if(await write(()=>S.db.collection('prep').add({title:v,group:g,done:false,order:Date.now(),detail:'',by:S.me}),'추가했어요')){$('#newPrep').value='';render();const i=$('#newPrep');if(i)i.focus()}return}
+ if(act==='addPrep'){const v=$('#newPrep').value.trim();if(!v){$('#newPrep').focus();toast('먼저 적어 주세요');return}const gs=(S.prepTab||'todo')==='todo'?TODO_G:PACK_G;const g=S.pgrp&&gs.some(x=>x[0]===S.pgrp)?S.pgrp:((S.prepTab||'todo')==='pack'?(PACK_G.some(x=>x[0]===S.pk)?S.pk:'packA'):(TODO_G.some(x=>x[0]===S.tk)?S.tk:'book'));if(await write(()=>S.db.collection('prep').add({title:v,group:g,done:false,order:Date.now(),detail:'',by:S.me}),'추가했어요')){$('#newPrep').value='';render();const i=$('#newPrep');if(i)i.focus()}return}
  if(act==='saveInfo'){const k=d.k;const v=$('#infoNote').value;const D=(S.infoDocs||{})[k];await write(()=>D?S.db.doc('info/'+k).update({text:v,by:S.me,at:Date.now()}):S.db.doc('info/'+k).set({text:v,by:S.me,at:Date.now()}),'저장했어요');return}
 });
 $('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet')$('#sheet').classList.remove('open')});
